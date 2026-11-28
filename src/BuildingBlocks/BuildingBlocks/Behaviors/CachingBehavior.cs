@@ -1,7 +1,4 @@
-﻿using Microsoft.Extensions.Caching.Distributed;
-using System.Text.Json;
-
-namespace BuildingBlocks.Behaviors;
+﻿namespace BuildingBlocks.Behaviors;
 
 public class CachingBehavior<TRequest, TResponse>
     (IDistributedCache cache, ILogger<CachingBehavior<TRequest, TResponse>> logger)

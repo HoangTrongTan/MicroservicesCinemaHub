@@ -1,7 +1,4 @@
-﻿
-using Microsoft.Extensions.Caching.Distributed;
-
-namespace BuildingBlocks.Behaviors;
+﻿namespace BuildingBlocks.Behaviors;
 
 public class CacheInvalidationBehavior<TRequest, TResponse>
     (IDistributedCache distributedCache, ILogger<CacheInvalidationBehavior<TRequest, TResponse>> logger)

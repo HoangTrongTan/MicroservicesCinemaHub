@@ -5,3 +5,5 @@ global using Microsoft.Extensions.Logging;
 global using System.Diagnostics;
 global using Microsoft.AspNetCore.Diagnostics;
 global using Microsoft.AspNetCore.Http;
+global using Microsoft.Extensions.Caching.Distributed;
+global using System.Text.Json;
