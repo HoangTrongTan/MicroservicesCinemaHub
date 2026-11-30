@@ -45,4 +45,28 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
         redis.call('SET', userKey, table.concat(newSeats), ',', 'EX', ttl)
         return { 1, 'OK' }
     """;
+
+    // Lua Script 2: Nhả toàn bộ ghế user đang giữ (dùng khi hủy tay hoặc Saga bù trừ)
+    private const string ReleaseSeatsLuaScript = """
+        local userKey = KEYS[1]
+        local indexKey = KEYS[2]
+        local customerId = ARGV[1]
+        local seatPrefix = ARGV[2]
+
+        local oldSeatsStr = redis.call('GET', userKey);
+        if not oldSeatsDtr then
+            return 0
+        end
+
+        for oldSeat in string.gmatch(oldSeatsStr, '[^,]+') do
+            local owner = redis.call('GET', seatPrefix .. oldSeat)
+            if owner == customerId then 
+                redis.call('DEL', seatPrefix .. oldSeat)
+                redis.call('SREM', indexKey, oldSeat)
+            end
+        end
+
+        redis.call('DEL', userKey)
+        return 1
+     """;
 }
