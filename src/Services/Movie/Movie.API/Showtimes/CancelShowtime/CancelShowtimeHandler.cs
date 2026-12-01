@@ -1,7 +1,7 @@
 ﻿namespace Movies.API.Showtimes.CancelShowtime;
 public record CancelShowtimeCommand(Guid Id) : ICommand<CancelShowtimeResult>, ICacheInvalidatorCommand
 {
-    string[] ICacheInvalidatorCommand.CacheKeys => [$"showtime:{Id}"];
+    string[] ICacheInvalidatorCommand.CacheKeys => [$"showtime:{Id}", $"showtime-layout:{Id}"];
 }
 public record CancelShowtimeResult(bool IsSuccess);
 public class CancelShowtimeCommandValidator : AbstractValidator<CancelShowtimeCommand>
