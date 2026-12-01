@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-
-namespace BuildingBlocks.Exceptions.Handler;
+﻿namespace BuildingBlocks.Exceptions.Handler;
 
 public class CustomExceptionHandler 
     (ILogger<CustomExceptionHandler> logger)
@@ -33,6 +31,11 @@ public class CustomExceptionHandler
                 exception.Message,
                 exception.GetType().Name,
                 context.Response.StatusCode = StatusCodes.Status404NotFound
+            ),
+            ConflictException => (
+                exception.Message,
+                exception.GetType().Name,
+                context.Response.StatusCode = StatusCodes.Status409Conflict
             ),
             _ => (
                 exception.Message,

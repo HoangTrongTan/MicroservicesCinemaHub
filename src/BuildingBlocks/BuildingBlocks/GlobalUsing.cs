@@ -7,3 +7,4 @@ global using Microsoft.AspNetCore.Diagnostics;
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.Extensions.Caching.Distributed;
 global using System.Text.Json;
+global using Microsoft.AspNetCore.Mvc;
