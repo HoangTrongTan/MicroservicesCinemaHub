@@ -98,12 +98,42 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
             ? new HoldResult(true, ExpiresAt: DateTimeOffset.UtcNow.Add(holdDuration))
             : new HoldResult(false, ConflictingSeatCode: (string?)result[1]);
     }
-
     public async Task ReleaseHoldAsync(Guid showtimeId, Guid customerId)
     {
         var keys = new RedisKey[] { UserHoldKey(showtimeId, customerId), HeldIndexKey(showtimeId) };
         var args = new RedisValue[] { customerId.ToString(), SeatPrefix(showtimeId) };
 
         await _db.ScriptEvaluateAsync(ReleaseSeatsLuaScript, keys, args);
+    }
+
+    // Lấy toàn bộ ghế đang bị giữ của 1 xuất chiếu: Dictionary<seacode, customerId>
+    public async Task<Dictionary<string, Guid>> GetHeldSeatsAsync(Guid showtimeId)
+    {
+        var indexKey = HeldIndexKey(showtimeId);
+        var members = await _db.SetMembersAsync(indexKey);
+        if (members.Length == 0) return [];
+
+        var prefix = SeatPrefix(showtimeId);
+        var seatKeys = members.Select(m => (RedisKey)(prefix + m)).ToArray();
+        var values = await _db.StringGetAsync(seatKeys); // MGET đọc nhiều key
+
+        var activeHolds = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
+        var expiredSeats = new List<RedisValue>();
+
+        for (int i =0; i < members.Length; i ++)
+        {
+            if (values[i].HasValue && Guid.TryParse(values[i], out var ownerId))
+            {
+                activeHolds[members[i]!] = ownerId;
+            } else
+            {
+                expiredSeats.Add(members[i]);
+            }
+        }
+
+        if (expiredSeats.Count > 0)
+            await _db.SetRemoveAsync(indexKey, [.. expiredSeats]);
+
+        return activeHolds;
     }
 }
