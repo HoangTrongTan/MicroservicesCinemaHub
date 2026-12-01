@@ -136,4 +136,17 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
 
         return activeHolds;
     }
+
+    // lấy lượt giữ hiện tại của 1 user
+    public async Task<SeatHold?> GetUserHoldAsync(Guid showtimeId, Guid customerId)
+    {
+        var userKey = UserHoldKey(showtimeId, customerId);
+        var seatStr = await _db.StringGetAsync(userKey);
+        if (!seatStr.HasValue) return null;
+
+        var ttl = await _db.KeyTimeToLiveAsync(userKey) ?? TimeSpan.Zero;
+        var seats = seatStr.ToString().Split(",", StringSplitOptions.RemoveEmptyEntries).ToList();
+
+        return new SeatHold(showtimeId, customerId, seats, DateTimeOffset.UtcNow.Add(ttl));
+    }
 }
