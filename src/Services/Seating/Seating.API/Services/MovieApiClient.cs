@@ -14,7 +14,7 @@ public class MovieApiClient
     };
     public async Task<ShowtimeLayoutDto?> GetShowtimeLayoutAsync(Guid showtimeId, CancellationToken cancellation = default)
     {
-        var response = await httpClient.GetAsync("/showtimes/{showtimeId}/layout", cancellation);
+        var response = await httpClient.GetAsync($"/showtimes/{showtimeId}/layout", cancellation);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
         {

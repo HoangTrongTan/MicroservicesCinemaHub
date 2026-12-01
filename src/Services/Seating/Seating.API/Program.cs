@@ -14,6 +14,12 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.ConnectionMultiplexerFactory = () => Task.FromResult<IConnectionMultiplexer>(multiplexer);
 });
 
+builder.Services.AddHttpClient<IMovieApiClient, MovieApiClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:MoviesUrl"]!);
+})
+.AddStandardResilienceHandler();
+
 var app = builder.Build();
 // Configure the HTTP request pipeline
 
