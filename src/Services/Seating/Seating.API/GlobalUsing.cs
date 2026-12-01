@@ -3,3 +3,14 @@ global using StackExchange.Redis;
 global using System.Net;
 global using System.Text.Json;
 global using System.Text.Json.Serialization;
+
+global using BuildingBlocks.CQRS;
+global using Marten;
+global using Seating.API.Services;
+
+global using Carter;
+global using Mapster;
+global using MediatR;
+
+global using BuildingBlocks.Exceptions;
+global using Seating.API.Exceptions;
