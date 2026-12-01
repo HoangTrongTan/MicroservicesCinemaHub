@@ -15,7 +15,7 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
 
         -- 1. Soi ghế đã được booked
         local newSeats = {}
-        for i = 4, $ARGV do
+        for i = 4, #ARGV do
             local seatCode = ARGV[i]
             table.insert(newSeats, seatCode)
             local owner = redis.call('GET', seatPrefix .. seatCode)
@@ -31,7 +31,7 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
                 local owner = redis.call('GET', seatPrefix .. oldSeat)
                 if owner == customerId then
                     redis.call('DEL', seatPrefix .. oldSeat)
-                    redis.call('SADD', indexKey, seatCode)
+                    redis.call('SREM', indexKey, seatCode)
                 end
             end
         end
@@ -42,7 +42,7 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
             redis.call('SADD', indexKey, seatCode)
         end
 
-        redis.call('SET', userKey, table.concat(newSeats), ',', 'EX', ttl)
+        redis.call('SET', userKey, table.concat(newSeats, ','), 'EX', ttl)
         return { 1, 'OK' }
     """;
 
@@ -54,7 +54,7 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
         local seatPrefix = ARGV[2]
 
         local oldSeatsStr = redis.call('GET', userKey);
-        if not oldSeatsDtr then
+        if not oldSeatsStr then
             return 0
         end
 
@@ -97,5 +97,13 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
         return isSuccess
             ? new HoldResult(true, ExpiresAt: DateTimeOffset.UtcNow.Add(holdDuration))
             : new HoldResult(false, ConflictingSeatCode: (string?)result[1]);
+    }
+
+    public async Task ReleaseHoldAsync(Guid showtimeId, Guid customerId)
+    {
+        var keys = new RedisKey[] { UserHoldKey(showtimeId, customerId), HeldIndexKey(showtimeId) };
+        var args = new RedisValue[] { customerId.ToString(), SeatPrefix(showtimeId) };
+
+        await _db.ScriptEvaluateAsync(ReleaseSeatsLuaScript, keys, args);
     }
 }
