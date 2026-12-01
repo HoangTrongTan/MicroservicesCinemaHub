@@ -69,4 +69,33 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
         redis.call('DEL', userKey)
         return 1
      """;
+
+    private static string UserHoldKey(Guid showtimeId, Guid customerId) => $"seating:{{{showtimeId}}}:user:{customerId}";
+    private static string HeldIndexKey(Guid showtimeId) => $"seating:{{{showtimeId}}}:held_index";
+    private static string SeatPrefix(Guid showtimeId) => $"seating:{{{showtimeId}}}:seat:";
+
+    public async Task<HoldResult> HoldSeatsAsync(
+        Guid showtimeId, Guid customerId, IReadOnlyCollection<string> seatCodes, TimeSpan? ttl = null)
+    {
+        var holdDuration = ttl ?? DefaultHoldTtl;
+        var keys = new RedisKey[]
+        {
+            UserHoldKey(showtimeId, customerId),
+            HeldIndexKey(showtimeId)
+        };
+
+        var args = new List<RedisValue>{
+            customerId.ToString(),
+            (int)holdDuration.TotalSeconds,
+            SeatPrefix(showtimeId)
+        };
+        args.AddRange(seatCodes.Select(s => (RedisValue)s.ToUpperInvariant()));
+
+        var result = (RedisResult[])(await _db.ScriptEvaluateAsync(HoldSeatsLuaScript, keys, [.. args]))!;
+        var isSuccess = (int)result[0] == 1;
+
+        return isSuccess
+            ? new HoldResult(true, ExpiresAt: DateTimeOffset.UtcNow.Add(holdDuration))
+            : new HoldResult(false, ConflictingSeatCode: (string?)result[1]);
+    }
 }
