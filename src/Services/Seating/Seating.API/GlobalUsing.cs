@@ -14,3 +14,4 @@ global using MediatR;
 
 global using BuildingBlocks.Exceptions;
 global using Seating.API.Exceptions;
+global using Microsoft.AspNetCore.Mvc;
