@@ -1,5 +1,9 @@
 ﻿namespace Seating.API.Models;
-
+public enum ShowtimeStatus
+{
+    Scheduled,
+    Cancelled
+}
 public record ShowtimeLayoutDto(
     Guid ShowtimeId,
     Guid MovieId,
@@ -7,9 +11,12 @@ public record ShowtimeLayoutDto(
     DateTimeOffset StartTime,
     DateTimeOffset EndTime,
     decimal BasePrice,
-    string Status,
+    ShowtimeStatus Status,
     List<SeatLayoutItem> Seats
-);
+)
+{
+    public bool IsCancelled => Status == ShowtimeStatus.Cancelled;
+};
 
 public record SeatLayoutItem(
   string SeatCode,
