@@ -15,3 +15,10 @@ global using MediatR;
 global using BuildingBlocks.Exceptions;
 global using Seating.API.Exceptions;
 global using Microsoft.AspNetCore.Mvc;
+global using BuildingBlocks.Behaviors;
+
+global using BuildingBlocks.Exceptions.Handler;
+global using FluentValidation;
+
+global using HealthChecks.UI.Client;
+global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
