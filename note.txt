@@ -1,0 +1,8 @@
+docker run -d -p 6379:6379 --name redis-cinema --restart always -v redis_data:/data redis:7-alpine redis-server --appendonly yes
+
+docker run -d \
+  --name redisinsight \
+  --restart always \
+  -p 5540:5540 \
+  -v redisinsight_data:/data \
+  redis/redisinsight:latest

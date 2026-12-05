@@ -20,7 +20,9 @@ Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-co
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Seating", "Seating", "{025FE19C-D823-4C1A-9517-BF803C5FB3D1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Seating.API", "Services\Seating\Seating.API\Seating.API.csproj", "{EAE1CC1B-6D5F-4902-B919-BD443A440B88}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Seating.API", "Services\Seating\Seating.API\Seating.API.csproj", "{EAE1CC1B-6D5F-4902-B919-BD443A440B88}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildingBlocks.Messaging", "BuildingBlocks\BuildingBlocks.Messaging\BuildingBlocks.Messaging.csproj", "{432CABDA-1D42-417C-B429-724E34739461}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -48,6 +50,10 @@ Global
 		{EAE1CC1B-6D5F-4902-B919-BD443A440B88}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EAE1CC1B-6D5F-4902-B919-BD443A440B88}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EAE1CC1B-6D5F-4902-B919-BD443A440B88}.Release|Any CPU.Build.0 = Release|Any CPU
+		{432CABDA-1D42-417C-B429-724E34739461}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{432CABDA-1D42-417C-B429-724E34739461}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{432CABDA-1D42-417C-B429-724E34739461}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{432CABDA-1D42-417C-B429-724E34739461}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -60,6 +66,7 @@ Global
 		{2C29D67D-D162-4CF4-A22B-E58A22AD393F} = {ACD0A4C4-A707-4286-BECD-ADB5F3F18F7D}
 		{025FE19C-D823-4C1A-9517-BF803C5FB3D1} = {947F9DD9-4AFC-4408-B692-00CC4A0FA58D}
 		{EAE1CC1B-6D5F-4902-B919-BD443A440B88} = {025FE19C-D823-4C1A-9517-BF803C5FB3D1}
+		{432CABDA-1D42-417C-B429-724E34739461} = {EE0A5198-85CA-4ABD-8054-8A03EE4F373F}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E59ABA24-125A-49DD-90AD-E76703BCB92F}

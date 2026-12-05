@@ -31,7 +31,7 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
                 local owner = redis.call('GET', seatPrefix .. oldSeat)
                 if owner == customerId then
                     redis.call('DEL', seatPrefix .. oldSeat)
-                    redis.call('SREM', indexKey, seatCode)
+                    redis.call('SREM', indexKey, oldSeat)
                 end
             end
         end
