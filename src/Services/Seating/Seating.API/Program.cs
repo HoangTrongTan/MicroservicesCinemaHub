@@ -1,4 +1,6 @@
-﻿var builder = WebApplication.CreateBuilder(args);
+﻿using BuildingBlocks.Messaging.MassTransit;
+
+var builder = WebApplication.CreateBuilder(args);
 
 // Redis connect IDistributedCache, IConnectMultiplexer
 var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
@@ -45,6 +47,14 @@ builder.Services.AddHttpClient<IMovieApiClient, MovieApiClient>(client =>
     client.BaseAddress = new Uri(builder.Configuration["ApiSettings:MoviesUrl"]!);
 })
 .AddStandardResilienceHandler();
+// tự động thêm 5 lớp bảo vệ cho client
+// Rate Limiter  chặn nếu gửi quá nhiều request
+// Total Timeout  timeout toàn bộ flow (default 30s) 
+// Retry  tự retry 3 lần nếu lỗi tạm thời 
+// Circuit Breaker ngắt mạch nếu API chết liên tục
+// Attempt Timeout timeout từng lần retry (default 10s)
+
+builder.Services.AddMessageBroker(builder.Configuration);
 
 builder.Services.AddHealthChecks()
     .AddNpgSql(builder.Configuration.GetConnectionString("Database")!)
