@@ -6,13 +6,6 @@ public record PricingResult (
     bool IsFallbackPrice,
     string? AppliedVoucherCode
 );
-public enum SeatingMembershipTier
-{
-    TierNone = 0,
-    Silver = 1,
-    Gold = 2,
-    Platinum = 3
-}
 public interface IPricingGrpcClient
 {
     Task<PricingResult> CalculatePriceAsync(

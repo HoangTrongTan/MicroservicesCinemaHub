@@ -29,3 +29,5 @@ global using Google.Protobuf.WellKnownTypes;
 global using Grpc.Core;
 global using Polly.CircuitBreaker;
 global using Polly.Timeout;
+
+global using MassTransit;
