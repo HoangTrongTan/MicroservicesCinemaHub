@@ -22,3 +22,10 @@ global using FluentValidation;
 
 global using HealthChecks.UI.Client;
 global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+
+global using BuildingBlocks.Messaging.Events;
+global using Pricing.Grpc;
+global using Google.Protobuf.WellKnownTypes;
+global using Grpc.Core;
+global using Polly.CircuitBreaker;
+global using Polly.Timeout;
