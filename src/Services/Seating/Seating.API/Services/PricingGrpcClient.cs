@@ -45,8 +45,9 @@ public class PricingGrpcClient
             }
 
             // ép cứng deadline 3s để không treo luồng chờ Pricing
+            var deadline = DateTime.UtcNow.AddSeconds(Debugger.IsAttached ? 120 : 3);
             var response = await grpcClient.CalculatePriceAsync(
-                request, deadline: DateTime.UtcNow.AddSeconds(3), cancellationToken: ct);
+                request, deadline: deadline, cancellationToken: ct);
 
             var items = response.SeatBreakdowns.Select(i => new CheckedOutSeatItem(
                 SeatCode: i.SeatCode,

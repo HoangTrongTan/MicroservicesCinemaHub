@@ -1,50 +1,69 @@
-﻿using BuildingBlocks.Messaging.MassTransit;
-
+﻿// Config (Fail-Fast) $\rightarrow$ Application $\rightarrow$ Data/Cache $\rightarrow$ Outbound Clients $\rightarrow$ Cross-cutting $\rightarrow$ Middleware Pipeline
 var builder = WebApplication.CreateBuilder(args);
 
-// Redis connect IDistributedCache, IConnectMultiplexer
-var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
-var multiplexer = ConnectionMultiplexer.Connect(redisConnectionString!);
+// 1. Validate config ngay lúc boot (Fail-Fast)
+var dbConnectionString = builder.Configuration.GetConnectionString("Database")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:Database");
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:Redis");
+var moviesUrl = builder.Configuration["ApiSettings:MoviesUrl"]
+    ?? throw new InvalidOperationException("Missing ApiSettings:MoviesUrl");
+var pricingUrl = builder.Configuration["ApiSettings:PricingUrl"]
+    ?? throw new InvalidOperationException("Missing ApiSettings:PricingUrl");
 
 var assembly = typeof(Program).Assembly;
+
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
+// 2. Application & CQRS (Logging ngoài cùng -> Validation bên trong)
 builder.Services.AddCarter();
 builder.Services.AddMediatR(config =>
 {
     config.RegisterServicesFromAssemblies(assembly);
-    config.AddOpenBehavior(typeof(ValidationBehavior<,>));
     config.AddOpenBehavior(typeof(LoggingBehavior<,>));
+    config.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
+builder.Services.AddValidatorsFromAssembly(assembly);
 
-// Data Service
+// 3. Data & Redis (DI tự quản lý Dispose + chống sập khi Redis boot chậm)
 builder.Services.AddMarten(opts =>
 {
-    opts.Connection(builder.Configuration.GetConnectionString("Database")!);
+    opts.Connection(dbConnectionString);
     opts.DatabaseSchemaName = "seating";
 }).UseLightweightSessions();
 
-builder.Services.AddValidatorsFromAssembly(assembly);
-
-// Cross cutting service
-builder.Services.AddExceptionHandler<CustomExceptionHandler>();
-
-// Đăng ký cho RedisSeatLockService(Lua script)
-builder.Services.AddSingleton<IConnectionMultiplexer>(multiplexer);
-builder.Services.AddSingleton<RedisSeatLockService>();
-
-// Add services to the container
-builder.Services.AddStackExchangeRedisCache(options =>
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 {
-    options.ConnectionMultiplexerFactory = () => Task.FromResult<IConnectionMultiplexer>(multiplexer);
+    var options = ConfigurationOptions.Parse(redisConnectionString);
+    options.AbortOnConnectFail = false;
+    return ConnectionMultiplexer.Connect(options);
 });
 
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.InstanceName = "SeatingApi_";
+});
+
+//là kỹ thuật bơm service từ DI vào trong Options: nó bảo .NET
+//"Ê, lúc khởi tạo RedisCache thì lôi đúng cái IConnectionMultiplexer
+//đã đăng ký ở trên ra mà xài chung, đừng mở kết nối mới!".
+builder.Services.AddOptions<RedisCacheOptions>()
+    .Configure<IConnectionMultiplexer>((options, mux) =>
+    {
+        options.ConnectionMultiplexerFactory = () => Task.FromResult(mux);
+    });
+
+builder.Services.AddSingleton<RedisSeatLockService>();
+
+builder.Services.AddScoped<IPricingGrpcClient, PricingGrpcClient>();
+
+// 4. Outbound Clients (REST dùng Standard, gRPC dùng Custom ResilienceHandler)
 builder.Services.AddHttpClient<IMovieApiClient, MovieApiClient>(client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:MoviesUrl"]!);
+    client.BaseAddress = new Uri(moviesUrl);
 })
 .AddStandardResilienceHandler();
 // tự động thêm 5 lớp bảo vệ cho client
@@ -54,16 +73,50 @@ builder.Services.AddHttpClient<IMovieApiClient, MovieApiClient>(client =>
 // Circuit Breaker ngắt mạch nếu API chết liên tục
 // Attempt Timeout timeout từng lần retry (default 10s)
 
+builder.Services.AddGrpcClient<PricingProtoService.PricingProtoServiceClient>(o =>
+{
+    o.Address = new Uri(pricingUrl);
+}).AddResilienceHandler("pricing-grpc", pipeline =>
+{
+    // Retry $\rightarrow$ Circuit Breaker $\rightarrow$ Timeout
+    pipeline.AddRetry(new HttpRetryStrategyOptions
+    {
+        MaxRetryAttempts = 2, // thử lại tối đa 2 lần
+        Delay = TimeSpan.FromMilliseconds(200), //Exponential làm thời gian chờ giãn ra
+        BackoffType = DelayBackoffType.Exponential,
+        UseJitter = true //cộng thêm vài chục ms ngẫu nhiên để chống hiệu ứng Thundering Herd
+                         //(1.000 user cùng lỗi rồi cùng retry đúng 1 tích tắc làm sập luôn server vừa hồi sức).
+    });
+
+    pipeline.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
+    {
+        // Trong cửa sổ 30 giây, nếu có ít nhất 5 request đi qua và từ 50% trở lên bị lỗi $\rightarrow$
+        // sập cầu dao trong 15 giây. Mọi request trong 15s đó văng ngay BrokenCircuitException trong 0.1ms
+        // để rơi vào nhánh Fallback giá gốc, không bắt user đứng chờ vô ích.
+        FailureRatio = 0.5,
+        SamplingDuration = TimeSpan.FromSeconds(30),
+        MinimumThroughput = 5,
+        BreakDuration = TimeSpan.FromSeconds(15)
+    });
+    //Mỗi lần thử tối đa 3 giây. Quá 3 giây mà Pricing.Grpc chưa trả lời thì cắt ngang luôn để giải phóng luồng xử lý (Thread Pool).
+    pipeline.AddTimeout(TimeSpan.FromSeconds(Debugger.IsAttached ? 120 : 3));
+});
+
+// 5. Messaging, Exception & HealthChecks
 builder.Services.AddMessageBroker(builder.Configuration);
+builder.Services.AddExceptionHandler<CustomExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddHealthChecks()
-    .AddNpgSql(builder.Configuration.GetConnectionString("Database")!)
-    .AddRedis(_ => multiplexer);
+    .AddNpgSql(dbConnectionString)
+    .AddRedis(sp => sp.GetRequiredService<IConnectionMultiplexer>());
 
 var app = builder.Build();
+
 // Configure the HTTP request pipeline
-app.MapCarter();
+// 6. Middleware Pipeline (ExceptionHandler luôn nằm trên cùng!)
 app.UseExceptionHandler(options => { });
+app.MapCarter();
 app.UseHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,

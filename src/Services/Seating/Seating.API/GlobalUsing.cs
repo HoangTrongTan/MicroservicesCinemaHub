@@ -31,3 +31,10 @@ global using Polly.CircuitBreaker;
 global using Polly.Timeout;
 
 global using MassTransit;
+
+global using BuildingBlocks.Messaging.MassTransit;
+global using Microsoft.Extensions.Caching.StackExchangeRedis;
+global using Microsoft.Extensions.Http.Resilience;
+global using Polly;
+
+global using System.Diagnostics;
