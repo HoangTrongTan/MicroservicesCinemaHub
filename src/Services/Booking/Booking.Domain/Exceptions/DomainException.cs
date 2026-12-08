@@ -1,12 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Booking.Domain.Exceptions;
 
-namespace Booking.Domain.Exceptions
-{
-    internal class DomainException
-    {
-    }
-}
+public class DomainException(string message) : Exception(message);
