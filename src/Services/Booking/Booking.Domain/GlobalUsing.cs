@@ -1,1 +1,1 @@
-﻿
+﻿global using Booking.Domain.Exceptions;
