@@ -1,12 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Booking.Domain.Events;
 
-namespace Booking.Domain.Events
-{
-    internal class BookingEvents
-    {
-    }
-}
+public sealed record BookingCreatedEvent(
+    BookingId BookingId,
+    CustomerId CustomerId,
+    ShowtimeId ShowtimeId,
+    Money TotalAmount,
+    IReadOnlyList<string> SeatCodes) : DomainEvent;
+
+public sealed record BookingConfirmedEvent(
+    BookingId BookingId,
+    CustomerId CustomerId,
+    ShowtimeId ShowtimeId,
+    IReadOnlyList<string> SeatCodes) : DomainEvent;
+
+public sealed record BookingCancelledEvent(
+    BookingId BookingId,
+    CustomerId CustomerId,
+    ShowtimeId ShowtimeId,
+    IReadOnlyList<string> SeatCodes,
+    Money RefundedAmount,
+    string Reason) : DomainEvent;
+
+public sealed record BookingExpiredEvent(
+    BookingId BookingId,
+    ShowtimeId ShowtimeId,
+    IReadOnlyList<string> SeatCodes) : DomainEvent;
