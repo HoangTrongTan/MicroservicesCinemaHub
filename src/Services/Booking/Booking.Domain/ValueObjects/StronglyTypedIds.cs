@@ -2,7 +2,7 @@
 
 //Dùng readonly record struct để nằm trên Stack, không tốn rác Heap(Heap dùng GC để dọn dác)
 //Stack tự giải phóng khi ra khỏi scope
-public readonly record struct BookingId(Guid value)
+public readonly record struct BookingId(Guid Value)
 {
     public static BookingId New() => new(Guid.NewGuid());
     public static BookingId Of(Guid value) => value == Guid.Empty
@@ -10,7 +10,7 @@ public readonly record struct BookingId(Guid value)
         : new(value);
 }
 
-public readonly record struct BookingItemId(Guid value)
+public readonly record struct BookingItemId(Guid Value)
 {
     public static BookingItemId New() => new(Guid.NewGuid());
     public static BookingItemId Of(Guid value) => value == Guid.Empty
@@ -18,25 +18,25 @@ public readonly record struct BookingItemId(Guid value)
         : new(value);
 }
 
-public readonly record struct CustomerId(Guid value)
+public readonly record struct CustomerId(Guid Value)
 {
     public static CustomerId Of(Guid value) => value == Guid.Empty
         ? throw new DomainException("CustomerId không được rỗng!")
         : new(value);
 }
-public readonly record struct ShowtimeId(Guid value)
+public readonly record struct ShowtimeId(Guid Value)
 {
     public static ShowtimeId Of(Guid value) => value == Guid.Empty
         ? throw new DomainException("ShowtimeId không được rỗng!")
         : new(value);
 }
-public readonly record struct MovieId(Guid value)
+public readonly record struct MovieId(Guid Value)
 {
     public static MovieId Of(Guid value) => value == Guid.Empty
         ? throw new DomainException("MovieId không được rỗng!")
         : new(value);
 }
-public readonly record struct AuditoriumId(Guid value)
+public readonly record struct AuditoriumId(Guid Value)
 {
     public static AuditoriumId Of(Guid value) => value == Guid.Empty
         ? throw new DomainException("AuditoriumId không được rỗng!")
