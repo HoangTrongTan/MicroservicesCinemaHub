@@ -1,6 +1,12 @@
 var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
+var assembly = typeof(Program).Assembly;
 
-app.MapGet("/", () => "Hello World!");
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssemblies(assembly);
+});
+builder.Services.AddInfrastructureServices(builder.Configuration);
+
+var app = builder.Build();
 
 app.Run();
