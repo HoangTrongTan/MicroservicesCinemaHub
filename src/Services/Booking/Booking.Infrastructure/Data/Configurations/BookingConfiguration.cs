@@ -4,7 +4,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<BookingEntity>
 {
     public void Configure(EntityTypeBuilder<BookingEntity> builder)
     {
-        builder.ToTable("Bookings");
+        builder.ToTable("Bookings", schema: "booking");
 
         builder.HasKey(b => b.Id);
 
