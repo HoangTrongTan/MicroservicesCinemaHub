@@ -7,3 +7,5 @@ global using System.Reflection;
 
 global using Booking.Domain.ValueObjects;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Booking.Application.Common;
+global using Microsoft.EntityFrameworkCore.Diagnostics;
