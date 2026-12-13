@@ -13,3 +13,5 @@ global using Microsoft.Extensions.Logging;
 global using Booking.Application.Exceptions;
 global using Booking.Domain.Services;
 global using Booking.Application.Dtos;
+global using Booking.Application.Bookings.Commands.CreateBooking;
+global using MassTransit;
