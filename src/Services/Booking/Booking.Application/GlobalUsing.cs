@@ -15,3 +15,6 @@ global using Booking.Domain.Services;
 global using Booking.Application.Dtos;
 global using Booking.Application.Bookings.Commands.CreateBooking;
 global using MassTransit;
+
+global using Booking.Application.Common;
+global using Booking.Domain.Events;
