@@ -26,13 +26,17 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BuildingBlocks.Messaging", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Booking", "Booking", "{656537B7-217E-4026-ABB8-713D022A10D4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Booking.Domain", "Services\Booking\Booking.Domain\Booking.Domain.csproj", "{23999496-D411-4320-9112-31D68CA5E8FA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Booking.Domain", "Services\Booking\Booking.Domain\Booking.Domain.csproj", "{23999496-D411-4320-9112-31D68CA5E8FA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Booking.Application", "Services\Booking\Booking.Application\Booking.Application.csproj", "{FBE2F8B4-73A1-476C-A6A2-DA4FE60D7446}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Booking.Application", "Services\Booking\Booking.Application\Booking.Application.csproj", "{FBE2F8B4-73A1-476C-A6A2-DA4FE60D7446}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Booking.Infrastructure", "Services\Booking\Booking.Infrastructure\Booking.Infrastructure.csproj", "{525D0BF8-A7BC-4205-AECC-00418E2EF283}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Booking.Infrastructure", "Services\Booking\Booking.Infrastructure\Booking.Infrastructure.csproj", "{525D0BF8-A7BC-4205-AECC-00418E2EF283}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Booking.API", "Services\Booking\Booking.API\Booking.API.csproj", "{1CFD814C-FC64-4582-877C-6EBF25B9CC18}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Booking.API", "Services\Booking\Booking.API\Booking.API.csproj", "{1CFD814C-FC64-4582-877C-6EBF25B9CC18}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Payment", "Payment", "{32B4DEB6-D1DD-41F8-8706-3B899C4DF1B1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Payment.API", "Services\Payment\Payment.API\Payment.API.csproj", "{746B40B7-BD3B-4849-8D6F-A998E048EB16}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -80,6 +84,10 @@ Global
 		{1CFD814C-FC64-4582-877C-6EBF25B9CC18}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1CFD814C-FC64-4582-877C-6EBF25B9CC18}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1CFD814C-FC64-4582-877C-6EBF25B9CC18}.Release|Any CPU.Build.0 = Release|Any CPU
+		{746B40B7-BD3B-4849-8D6F-A998E048EB16}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{746B40B7-BD3B-4849-8D6F-A998E048EB16}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{746B40B7-BD3B-4849-8D6F-A998E048EB16}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{746B40B7-BD3B-4849-8D6F-A998E048EB16}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -98,6 +106,8 @@ Global
 		{FBE2F8B4-73A1-476C-A6A2-DA4FE60D7446} = {656537B7-217E-4026-ABB8-713D022A10D4}
 		{525D0BF8-A7BC-4205-AECC-00418E2EF283} = {656537B7-217E-4026-ABB8-713D022A10D4}
 		{1CFD814C-FC64-4582-877C-6EBF25B9CC18} = {656537B7-217E-4026-ABB8-713D022A10D4}
+		{32B4DEB6-D1DD-41F8-8706-3B899C4DF1B1} = {947F9DD9-4AFC-4408-B692-00CC4A0FA58D}
+		{746B40B7-BD3B-4849-8D6F-A998E048EB16} = {32B4DEB6-D1DD-41F8-8706-3B899C4DF1B1}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E59ABA24-125A-49DD-90AD-E76703BCB92F}
