@@ -18,3 +18,9 @@ global using MassTransit;
 
 global using Booking.Application.Common;
 global using Booking.Domain.Events;
+
+global using BuildingBlocks.Behaviors;
+global using BuildingBlocks.Messaging.MassTransit;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using System.Reflection;
