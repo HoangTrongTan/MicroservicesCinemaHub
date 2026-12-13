@@ -10,3 +10,5 @@ global using Booking.Domain.ValueObjects;
 global using Booking.Application.Data;
 global using Booking.Domain.Enums;
 global using Microsoft.Extensions.Logging;
+global using Booking.Application.Exceptions;
+global using Booking.Domain.Services;
