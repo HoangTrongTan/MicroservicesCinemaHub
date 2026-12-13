@@ -2,7 +2,7 @@
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         // assembly đang viết code này chính là Booking.Application => Booking.Application.dll 
         //Assembly là gì? Là đơn vị biên dịch của.NET: một file .dll hoặc .exe
