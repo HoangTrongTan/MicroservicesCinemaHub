@@ -10,6 +10,7 @@ public sealed record Money
         Currency = currency;
     }
     public static Money Zero(string currency = "VND") => Of(0m, currency);
+    public static Money Vnd(decimal amount) => Of(amount, "VND");
     public static Money Of(decimal amount, string currency)
     {
         if (amount < 0)
