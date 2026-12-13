@@ -1,12 +1,15 @@
-var builder = WebApplication.CreateBuilder(args);
-var assembly = typeof(Program).Assembly;
+﻿var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddMediatR(cfg =>
-{
-    cfg.RegisterServicesFromAssemblies(assembly);
-});
-builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services
+    .AddApplicationServices(builder.Configuration)
+    .AddInfrastructureServices(builder.Configuration)
+    .AddApiServices(builder.Configuration);
+
+//Cho phép framework khám phá các endpoint (Minimal API như MapPost, MapGet) và lấy thông tin route, parameter, response.
+builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
+
+app.UseApiServices();
 
 app.Run();

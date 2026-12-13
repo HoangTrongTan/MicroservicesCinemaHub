@@ -99,7 +99,7 @@ public class Booking : Aggregate<BookingId>
         RefundedAmount = Status == BookingStatus.Confirmed
             ? refundPolicyService.CalculateRefund(TotalAmount, ShowtimeStart, cancelledAt)
             : Money.Zero(TotalAmount.Currency);
-
+        Status = BookingStatus.Cancelled;
         CancellationReason = reason.Trim();
         CancelledAt = cancelledAt;
 

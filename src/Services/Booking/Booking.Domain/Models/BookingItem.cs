@@ -15,7 +15,7 @@ public class BookingItem : Entity<BookingItemId>
             throw new DomainException("Mã ghế không được rỗng!");
 
         BookingId = bookingId;
-        seatCode = SeatCode;
+        SeatCode = seatCode;
         SeatType = seatType;
         OriginalPrice = originalPrice;
         FinalPrice = finalPrice;
