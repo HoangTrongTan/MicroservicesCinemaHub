@@ -22,9 +22,6 @@ public static class DependencyInjection
         services.AddSingleton<RefundPolicyService>();
         services.AddSingleton(TimeProvider.System);
 
-        // Quét và đăng ký SeatCheckoutEventHandler tự động kết nối với RabbitMQ
-        services.AddMessageBroker(configuration, assembly);
-
         return services;
     }
 }

@@ -14,3 +14,5 @@ global using BookingEntity = Booking.Domain.Models.Booking;
 global using Booking.Domain.Models;
 global using MediatR;
 global using Booking.Domain.Abstractions;
+global using MassTransit;
+global using BuildingBlocks.Messaging.MassTransit;

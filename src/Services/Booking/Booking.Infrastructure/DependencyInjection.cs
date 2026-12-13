@@ -20,6 +20,35 @@ public static class DependencyInjection
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>()); // Xin interface IApplicationDbContext thì trả về ApplicationDbContext
 
+        // Quét consumer và đăng ký SeatCheckoutEventHandler tự động kết nối với RabbitMQ
+        var applicationAssembly = typeof(Booking.Application.DependencyInjection).Assembly;
+
+        // Bật transactional Outbox cho gửi và Inbox cho nhận của Masstransit
+        //InboxState / OutboxState là bảng trong db khi đăng ký AddInboxStateEntity(), AddOutboxStateEntity() được insert, update, delete bởi MassTransit:
+        services.AddMessageBroker(configuration, applicationAssembly, bus =>
+        {
+            // Outbox cho gửi
+            // Dùng Efcore và DbContext để lưu bảng outbox
+            // AddEntityFrameworkOutbox tự đăng ký 1 bgworker để quét outbox tbl
+            // bgworker update/del dòng outbox thành đã sent
+            bus.AddEntityFrameworkOutbox<ApplicationDbContext>(o =>
+            {
+                o.UsePostgres(); // báo MassTransit dùng SQL/loking kiểu Postgres
+                o.QueryDelay = TimeSpan.FromSeconds(1); // Background worker quét bảng outbox message mỗi giây để gửi messgae tồn đọng
+                o.UseBusOutbox(); // IPublishEndpoint.Publish, SaveChangeAsync db thực hiện trong cùng 1 transaction, 1 là done hết, 2 là có lỗi 1 trong 2 thì rollback
+            });
+
+            // Inbox cho nhận
+            // Khi MassTransit thấy consumer này, nó tạo queue (ví dụ seats-checkout-event-handler), rồi gọi callback với cfg là cấu hình của queue đó.
+            bus.AddConfigureEndpointsCallback((context, _, cfg) =>
+            {
+                // AddConfigureEndpointsCallback chạy một lần có 1 thằng implement IConsumer<T> kích hoạt
+                //UseEntityFrameworkOutbox(context) ở đây gắn inbox vào queue, nên mọi message đi vào queue này đều qua inbox.
+                cfg.UseEntityFrameworkOutbox<ApplicationDbContext>(context); // inbox, masstransit ghi inboxState trước khi chạy consumer
+                // nếu rabbitMq giao lại messageId lần 2 thì nó bỏ qua.
+            });
+        });
+
         return services;
     }
 }

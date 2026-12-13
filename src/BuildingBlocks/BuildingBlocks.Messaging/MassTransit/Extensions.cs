@@ -3,7 +3,11 @@
 public static class Extensions
 {
     public static IServiceCollection AddMessageBroker(
-        this IServiceCollection services, IConfiguration configuration, Assembly? assembly = null)
+        this IServiceCollection services, 
+        IConfiguration configuration, 
+        Assembly? assembly = null,
+        // tham số kiểu delegate(hàm callback) để bên ngoài có thể cấu hình MassTransit
+        Action<IBusRegistrationConfigurator>? configureBus = null)
     {
         services.AddMassTransit(config =>
         {
@@ -13,6 +17,9 @@ public static class Extensions
             {
                 config.AddConsumers(assembly);
             }
+
+            // 🔥 Mở rộng O trong SOLID: Service dùng EFCore tự bơm Outbox vào đây
+            configureBus?.Invoke(config);
 
             config.UsingRabbitMq((context, configurator) =>
             {
