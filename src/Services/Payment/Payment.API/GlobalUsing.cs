@@ -11,3 +11,4 @@ global using Payment.API.Data;
 global using Carter;
 global using MediatR;
 global using Microsoft.AspNetCore.Mvc;
+global using BuildingBlocks.Exceptions;
