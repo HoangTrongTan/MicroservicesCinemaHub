@@ -36,7 +36,7 @@ public static class DependencyInjection
             {
                 o.UsePostgres(); // báo MassTransit dùng SQL/loking kiểu Postgres
                 o.QueryDelay = TimeSpan.FromSeconds(1); // Background worker quét bảng outbox message mỗi giây để gửi messgae tồn đọng
-                o.UseBusOutbox(); // IPublishEndpoint.Publish, SaveChangeAsync db thực hiện trong cùng 1 transaction, 1 là done hết, 2 là có lỗi 1 trong 2 thì rollback
+                o.UseBusOutbox(); // IPublishEndpoint.Publish, SaveChangeAsync db thực hiện trong cùng 1 transaction, 1 là done hết, 2 là có lỗi 1 trong 2 thì rollback thay vì gửi thẳng qua rabbitMq
             });
 
             // Inbox cho nhận
@@ -47,6 +47,7 @@ public static class DependencyInjection
                 //UseEntityFrameworkOutbox(context) ở đây gắn inbox vào queue, nên mọi message đi vào queue này đều qua inbox.
                 cfg.UseEntityFrameworkOutbox<ApplicationDbContext>(context); // inbox, masstransit ghi inboxState trước khi chạy consumer
                 // nếu rabbitMq giao lại messageId lần 2 thì nó bỏ qua.
+                // Receive endpoint của MassTransit Lắng nghe queue, lấy message ra , Inbox middleware Kiểm tra MessageId, ghi InboxState
             });
         });
 

@@ -17,3 +17,24 @@ docker run -d \
   -e RABBITMQ_DEFAULT_PASS=guest \
   -v cinemahub_rabbitmq_data:/var/lib/rabbitmq \
   rabbitmq:4-management-alpine
+
+
+test payment.api (trên powershell windown)
+$bookingId = [guid]::NewGuid()
+$customerId = [guid]::NewGuid()
+$idemKey = "idem-test-$([guid]::NewGuid())"
+
+1..10 | ForEach-Object -Parallel {
+    $body = @{
+        bookingId = $using:bookingId
+        customerId = $using:customerId
+        amount = 150000
+        currency = "VND"
+    } | ConvertTo-Json
+
+    Invoke-RestMethod -Uri "https://localhost:<PORT>/payments" `
+        -Method Post `
+        -Headers @{ "Idempotency-Key" = $using:idemKey } `
+        -ContentType "application/json" `
+        -Body $body
+} -ThrottleLimit 10

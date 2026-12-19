@@ -12,3 +12,8 @@ global using Carter;
 global using MediatR;
 global using Microsoft.AspNetCore.Mvc;
 global using BuildingBlocks.Exceptions;
+global using BuildingBlocks.Behaviors;
+global using BuildingBlocks.Exceptions.Handler;
+global using BuildingBlocks.Messaging.MassTransit;
+global using HealthChecks.UI.Client;
+global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
