@@ -34,7 +34,7 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
         Event(() => PaymentSucceeded, x => x.CorrelateById(ctx => ctx.Message.BookingId));
         Event(() => PaymentFailed, x => x.CorrelateById(ctx => ctx.Message.BookingId));
 
-        // Hẹn giờ 5 phút timeout thanh toán đúng chuẩn Spec
+        // Config Base Schedule Hẹn giờ 5 phút timeout thanh toán đúng chuẩn Spec
         // MassTransit cần lưu một token (mã định danh của lịch hẹn) để sau này có thể hủy đúng lịch bằng Unschedule
         Schedule(() => PaymentTimeout, instance => instance.PaymentTimeoutTokenId, s =>
         {
@@ -113,6 +113,50 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
                 .TransitionTo(Failed)
         );
 
+        During(AwaitingPayment,
+            When(PaymentSucceeded)
+                .Unschedule(PaymentTimeout) //Hủy giờ
+                .Then(ctx =>
+                    logger.LogInformation(
+                        "🎉 [Saga SUCCESS] BookingId={BookingId} -> Chốt Booking & Chốt ghế!",
+                        ctx.Saga.CorrelationId))
+                .Publish(ctx => new ConfirmBookingCommand(ctx.Saga.CorrelationId, ctx.Message.PaidAt))
+                .Publish(ctx => new ConfirmSeatsCommand(
+                    ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.CustomerId, ctx.Saga.SeatCodes))
+                .TransitionTo(Completed),
 
+            When(PaymentFailed)
+                .Unschedule(PaymentTimeout)
+                .Then(ctx =>
+                {
+                    ctx.Saga.FailureReason = $"Thanh toán thất bại: {ctx.Message.Reason}";
+                    logger.LogWarning(
+                        "💔 [Saga COMPENSATE] Payment xịt -> ReleaseVoucher + ReleaseSeats + FailBooking!");
+                })
+                .If(ctx => ctx.Saga.VoucherRedeemed,
+                    binder => binder.Publish(ctx => new ReleaseVoucherCommand(
+                        ctx.Saga.CorrelationId, ctx.Saga.CustomerId, ctx.Saga.VoucherCode!)))
+                .Publish(ctx => new ReleaseSeatsCommand(
+                    ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.CustomerId, ctx.Saga.SeatCodes, ctx.Saga.FailureReason!))
+                .Publish(ctx => new FailBookingCommand(
+                    ctx.Saga.CorrelationId, ctx.Saga.FailureReason!))
+                .TransitionTo(Failed),
+
+            When(PaymentTimeout.Received) // Khi schedule 
+                .Then(ctx =>
+                {
+                    ctx.Saga.FailureReason = "Quá 5 phút không nhận được thanh toán (Saga Timeout)";
+                    logger.LogWarning("⏰ [Saga TIMEOUT] BookingId={BookingId} -> Compensate toàn bộ!", ctx.Saga.CorrelationId);
+                })
+                .If(ctx => ctx.Saga.VoucherRedeemed,
+                    binder => binder.Publish(ctx => new ReleaseSeatsCommand(
+                        ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.CustomerId, ctx.Saga.SeatCodes, ctx.Saga.FailureReason!)))
+                .Publish(ctx => new ReleaseSeatsCommand(
+                    ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.CustomerId, ctx.Saga.SeatCodes, ctx.Saga.FailureReason!))
+                .Publish(ctx => new FailBookingCommand(ctx.Saga.CorrelationId, ctx.Saga.FailureReason!))
+                .TransitionTo(Failed)
+        );
+
+        // Xử lý latePayment: Đã timeout/Failed nhưng PaymentSuccessed vẫn lết về -> Băn Auto-Refuned
     }
 }
