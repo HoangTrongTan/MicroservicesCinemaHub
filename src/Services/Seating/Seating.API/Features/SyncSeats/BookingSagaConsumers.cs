@@ -1,0 +1,74 @@
+﻿namespace Seating.API.Features.SyncSeats;
+
+public class BookingConfirmedConsumer
+    (IDocumentSession document,
+    ILogger<BookingConfirmedConsumer> logger,
+    RedisSeatLockService seatLockService)
+    : IConsumer<BookingConfirmedIntegrationEvent>
+{
+    public async Task Consume(ConsumeContext<BookingConfirmedIntegrationEvent> context)
+    {
+        var msg = context.Message;
+
+        var showtimeSeats = await document.LoadAsync<ShowtimeBookedSeats>(msg.ShowtimeId, context.CancellationToken)
+            ?? new ShowtimeBookedSeats { Id = msg.ShowtimeId };
+
+        var now = DateTimeOffset.UtcNow;
+        foreach (var seatcode in msg.SeatCodes)
+        {
+            var code = seatcode.ToUpperInvariant();
+            showtimeSeats.BookedSeats[code] = new BookedSeatDetail(
+                code, msg.BookingId, msg.CustomerId, now);
+        }
+
+        document.Store(showtimeSeats);
+        await document.SaveChangesAsync(context.CancellationToken);
+
+        await seatLockService.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
+
+        logger.LogInformation(
+            "🍿 [Saga Confirmed] Đã chốt cứng ghế [{Seats}] suất {ShowtimeId} (Booking={BookingId})!",
+            string.Join(", ", msg.SeatCodes), msg.ShowtimeId, msg.BookingId);
+
+    }
+}
+
+public class BookingCancelledConsumer
+    (RedisSeatLockService redisSeatLock,
+    IDocumentSession documetSession,
+    ILogger<BookingCancelledConsumer> logger)
+    : IConsumer<BookingCancelledIntegrationEvent>
+{
+    public async Task Consume(ConsumeContext<BookingCancelledIntegrationEvent> context)
+    {
+        var msg = context.Message;
+
+        var showtimeSeats = await documetSession.LoadAsync<ShowtimeBookedSeats>(msg.ShowtimeId,
+            context.CancellationToken);
+        if(showtimeSeats is not null)
+        {
+            var removed = false;
+            foreach (var seatCode in msg.SeatCodes)
+            {
+                if(showtimeSeats.BookedSeats.TryGetValue(seatCode, out var detail)
+                    && detail.BookingId == msg.BookingId)
+                {
+                    showtimeSeats.BookedSeats.Remove(seatCode);
+                    removed = true;
+                }
+
+            }
+            if (removed)
+            {
+                documetSession.Store(showtimeSeats);
+                await documetSession.SaveChangesAsync(context.CancellationToken);
+            }
+        }
+
+        await redisSeatLock.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
+
+        logger.LogInformation(
+            "🔓 [Saga Cancelled] Đã nhả ghế [{Seats}] suất {ShowtimeId} (Lý do: {Reason})",
+            string.Join(", ", msg.SeatCodes), msg.ShowtimeId, msg.Reason);
+    }
+}
