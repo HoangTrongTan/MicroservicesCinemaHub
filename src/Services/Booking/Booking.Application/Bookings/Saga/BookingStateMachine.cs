@@ -65,7 +65,7 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
                 ctx => !string.IsNullOrWhiteSpace(ctx.Saga.VoucherCode),
                 thenBinder => thenBinder
                     .Publish(ctx => new RedeemVoucherCommand(
-                            ctx.Saga.CorrelationId, ctx.Saga.CustomerId, ctx.Saga.VoucherCode))
+                            ctx.Saga.CorrelationId, ctx.Saga.CustomerId, ctx.Saga.VoucherCode!))
                     .TransitionTo(RedeemingVoucher),
                 elseBinder => elseBinder
                     .Publish(ctx => new MarkBookingAwaitingPaymentCommand(ctx.Saga.CorrelationId))
@@ -102,7 +102,7 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
             When(VoucherRedeemFailed)
                 .Then(ctx =>
                 {
-                    ctx.Saga.FailureReason = $"Voucher lỗi: {ctx.Saga.FailureReason}";
+                    ctx.Saga.FailureReason = $"Voucher lỗi: {ctx.Message.Reason}";
                     logger.LogWarning(
                         "🚨 [Saga COMPENSATE] Voucher xịt ({Reason}) -> Nhả ghế & Fail Booking!", ctx.Message.Reason);
                 })
@@ -149,8 +149,8 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
                     logger.LogWarning("⏰ [Saga TIMEOUT] BookingId={BookingId} -> Compensate toàn bộ!", ctx.Saga.CorrelationId);
                 })
                 .If(ctx => ctx.Saga.VoucherRedeemed,
-                    binder => binder.Publish(ctx => new ReleaseSeatsCommand(
-                        ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.CustomerId, ctx.Saga.SeatCodes, ctx.Saga.FailureReason!)))
+                    binder => binder.Publish(ctx => new ReleaseVoucherCommand(
+                        ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.VoucherCode!)))
                 .Publish(ctx => new ReleaseSeatsCommand(
                     ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.CustomerId, ctx.Saga.SeatCodes, ctx.Saga.FailureReason!))
                 .Publish(ctx => new FailBookingCommand(ctx.Saga.CorrelationId, ctx.Saga.FailureReason!))
@@ -158,5 +158,20 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
         );
 
         // Xử lý latePayment: Đã timeout/Failed nhưng PaymentSuccessed vẫn lết về -> Băn Auto-Refuned
+        During(Failed,
+            When(PaymentSucceeded)
+                .Then(ctx =>
+                {
+                    logger.LogError("🚨 [Saga LATE PAYMENT] Đơn đã Failed nhưng tiền vẫn trừ -> Trigger Auto-Refund!");
+                })
+                .Publish(ctx => new BookingCancelledIntegrationEvent(
+                    ctx.Saga.CorrelationId,
+                    ctx.Saga.ShowtimeId,
+                    ctx.Saga.CustomerId,
+                    ctx.Saga.SeatCodes,
+                    ctx.Message.Amount,
+                    ctx.Message.Currency,
+                    "Auto-Refund: Thanh toán muộn sau khi Saga Timeout/Failed"))
+        );
     }
 }
