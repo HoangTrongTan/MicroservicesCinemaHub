@@ -1,4 +1,6 @@
 ﻿// Config (Fail-Fast) $\rightarrow$ Application $\rightarrow$ Data/Cache $\rightarrow$ Outbound Clients $\rightarrow$ Cross-cutting $\rightarrow$ Middleware Pipeline
+using System.Reflection;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Validate config ngay lúc boot (Fail-Fast)
@@ -103,7 +105,7 @@ builder.Services.AddGrpcClient<PricingProtoService.PricingProtoServiceClient>(o 
 });
 
 // 5. Messaging, Exception & HealthChecks
-builder.Services.AddMessageBroker(builder.Configuration);
+builder.Services.AddMessageBroker(builder.Configuration, assembly);
 builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 builder.Services.AddProblemDetails();
 

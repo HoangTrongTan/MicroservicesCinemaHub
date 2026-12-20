@@ -95,6 +95,9 @@ public class Booking : Aggregate<BookingId>
         if (Status is BookingStatus.Cancelled or BookingStatus.Expired)
             throw new DomainException($"Đơn vé đã ở trạng thái {Status}, không thể hủy tiếp!");
 
+        if (Status == BookingStatus.Confirmed && (ShowtimeStart - cancelledAt).TotalHours < 2)
+            throw new DomainException("Không thể hủy vé trong vòng 2 tiếng trước giờ chiếu!");
+
         // Nếu đơn chưa thanh toán (Pending) thì hoàn 0đ; nếu đã thanh toán (Confimed) thì tính theo chính sách
         RefundedAmount = Status == BookingStatus.Confirmed
             ? refundPolicyService.CalculateRefund(TotalAmount, ShowtimeStart, cancelledAt)
