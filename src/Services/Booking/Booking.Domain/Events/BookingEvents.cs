@@ -20,9 +20,3 @@ public sealed record BookingCancelledEvent(
     IReadOnlyList<string> SeatCodes,
     Money RefundedAmount,
     string Reason) : DomainEvent;
-
-public sealed record BookingExpiredEvent(
-    BookingId BookingId,
-    ShowtimeId ShowtimeId,
-    CustomerId CustomerId,
-    IReadOnlyList<string> SeatCodes) : DomainEvent;

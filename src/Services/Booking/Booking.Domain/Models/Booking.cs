@@ -23,6 +23,10 @@ public class Booking : Aggregate<BookingId>
     public DateTimeOffset? ConfirmedAt { get; private set; }
     public DateTimeOffset? CancelledAt { get; private set; }
 
+    public DateTimeOffset? CheckedInAt { get; private set; }
+    public DateTimeOffset? RefundedAt { get; private set; }
+    public string? FailureReason { get; private set; }
+
     public IReadOnlyCollection<BookingItem> Items => _items.AsReadOnly();
     private Booking() { }
 
@@ -37,16 +41,17 @@ public class Booking : Aggregate<BookingId>
         Money discountAmount,
         string? voucherCode,
         DateTimeOffset now,
-        TimeSpan? paymentWindow = null)
+        TimeSpan? paymentWindow = null,
+        BookingId? bookingId = null)
     {
         var itemList = seatItems.ToList();
         if (itemList.Count == 0)
             throw new DomainException("Đơn đặt vé phải có ít nhất 1 ghế!");
 
-        var bookingId = BookingId.New();
+        var id = bookingId ?? BookingId.New();
         var booking = new Booking
         {
-            Id = bookingId,
+            Id = id,
             Code = BookingCode.Generate(),
             CustomerId = customerId,
             ShowtimeId = showtimeId,
@@ -65,7 +70,7 @@ public class Booking : Aggregate<BookingId>
         foreach (var item in itemList)
         {
             booking._items.Add(new BookingItem(
-                bookingId, item.SeatCode, item.SeatType, item.OriginalPrice, item.FinalPrice));
+                id, item.SeatCode, item.SeatType, item.OriginalPrice, item.FinalPrice));
         }
 
         booking.AddDomainEvent(new BookingCreatedEvent(
@@ -75,8 +80,8 @@ public class Booking : Aggregate<BookingId>
     }
     public void Confirm(DateTimeOffset confirmedAt)
     {
-        if (Status != BookingStatus.Pending)
-            throw new DomainException("$\"Không thể xác nhận đơn vé đang ở trạng thái {Status}!\"");
+        if (Status is not (BookingStatus.Pending or BookingStatus.AwaitingPayment))
+            throw new DomainException("$Không thể xác nhận đơn vé đang ở trạng thái {Status}!");
 
         if (confirmedAt > ExpiresAt)
             throw new DomainException("Đơn đặt vé đã hết hạn thanh toán!");
@@ -87,36 +92,62 @@ public class Booking : Aggregate<BookingId>
         AddDomainEvent(new BookingConfirmedEvent(
             Id, CustomerId, ShowtimeId, GetSeatCodes()));
     }
-    public void Cancel(string reason, DateTimeOffset cancelledAt, RefundPolicyService refundPolicyService)
+    public void Cancel(string reason, 
+        DateTimeOffset cancelledAt, 
+        RefundPolicyService refundPolicyService,
+        bool forceByShowtimeCancelled = false)
     {
         if (string.IsNullOrWhiteSpace(reason))
             throw new DomainException("Phải cung cấp lý do hủy vé!");
 
-        if (Status is BookingStatus.Cancelled or BookingStatus.Expired)
-            throw new DomainException($"Đơn vé đã ở trạng thái {Status}, không thể hủy tiếp!");
+        if (Status != BookingStatus.Confirmed)
+            throw new DomainException($"Chỉ đơn Confirm mới đc hủy (hiện tại: {Status})");
 
-        if (Status == BookingStatus.Confirmed && (ShowtimeStart - cancelledAt).TotalHours < 2)
+        if (!forceByShowtimeCancelled && (ShowtimeStart - cancelledAt).TotalHours < 2)
             throw new DomainException("Không thể hủy vé trong vòng 2 tiếng trước giờ chiếu!");
 
         // Nếu đơn chưa thanh toán (Pending) thì hoàn 0đ; nếu đã thanh toán (Confimed) thì tính theo chính sách
-        RefundedAmount = Status == BookingStatus.Confirmed
-            ? refundPolicyService.CalculateRefund(TotalAmount, ShowtimeStart, cancelledAt)
-            : Money.Zero(TotalAmount.Currency);
+        RefundedAmount = forceByShowtimeCancelled
+            ? TotalAmount
+            : refundPolicyService.CalculateRefund(TotalAmount, ShowtimeStart, cancelledAt);
         Status = BookingStatus.Cancelled;
         CancellationReason = reason.Trim();
         CancelledAt = cancelledAt;
 
         AddDomainEvent(new BookingCancelledEvent(Id, CustomerId, ShowtimeId, GetSeatCodes(), RefundedAmount, CancellationReason));
     }
-    public void MarkAsExpired(DateTimeOffset now)
+
+    public void MarkAsAwaitingPayment()
     {
         if (Status != BookingStatus.Pending)
-            throw new DomainException($"Chỉ đơn Pending mới có thể chuyển sang Expired (hiện tại: {Status})!");
-        if (now < ExpiresAt)
-            throw new DomainException("Chưa tới thời điểm hết hạn thanh toán!");
+            throw new DomainException($"Chỉ đơn Pending mới chuyển sang AwaitingPayment (hiện tại: {Status})!");
+        Status = BookingStatus.AwaitingPayment;
+    }
 
-        Status = BookingStatus.Expired;
-        AddDomainEvent(new BookingExpiredEvent(Id, ShowtimeId, CustomerId, GetSeatCodes()));
+    public void CheckIn(DateTimeOffset checkedInAt)
+    {
+        if (Status != BookingStatus.Confirmed)
+            throw new DomainException($"Chỉ vé đã Confirmed mới được Check-in (hiện tại: {Status})!");
+
+        Status = BookingStatus.CheckedIn;
+        CheckedInAt = checkedInAt;
+    }
+
+    public void MarkAsFailed(string reason)
+    {
+        if (Status is not (BookingStatus.Pending or BookingStatus.AwaitingPayment))
+            throw new DomainException($"Không thể đánh dấu Failed cho đơn hàng ở trạng thái {Status}");
+
+        Status = BookingStatus.Failed;
+        FailureReason = string.IsNullOrWhiteSpace(reason) ? "Saga failed" : reason.Trim();
+    }
+    public void MarkAsRefunded(DateTimeOffset refundedAt)
+    {
+        if (Status != BookingStatus.Cancelled)
+            throw new DomainException($"Chỉ đơn Cancelled mới có thể đánh dấu là Refunded (hiện tại: {Status})");
+
+        Status = BookingStatus.Refunded;
+        RefundedAt = refundedAt;
     }
     private IReadOnlyList<string> GetSeatCodes() => _items.Select(b => b.SeatCode).ToList();
 }
