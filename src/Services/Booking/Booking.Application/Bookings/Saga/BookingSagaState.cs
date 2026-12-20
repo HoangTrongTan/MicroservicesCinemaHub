@@ -13,7 +13,7 @@ public class BookingSagaState : SagaStateMachineInstance
     public Guid CustomerId { get; set; }
     public List<string> SeatCodes { get; set; } = [];
     public decimal TotalAmount { get; set; }
-    public string Currency { get; set; }
+    public string Currency { get; set; } = "VND";
 
     public string? VoucherCode { get; set; }
     public bool VoucherRedeemed { get; set; } // Cờ nhớ để biết có cần ReleaseVoucher khi Compensate không

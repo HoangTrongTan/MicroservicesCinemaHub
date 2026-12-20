@@ -8,6 +8,7 @@ public record CheckedOutSeatItem (
 );
 
 public record SeatsCheckoutEvent (
+    Guid BookingId,
     Guid ShowtimeId,
     Guid CustomerId,
     Guid MovieId,
