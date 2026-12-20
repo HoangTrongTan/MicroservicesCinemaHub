@@ -16,3 +16,7 @@ global using MediatR;
 global using Booking.Domain.Abstractions;
 global using MassTransit;
 global using BuildingBlocks.Messaging.MassTransit;
+
+global using Microsoft.Extensions.Hosting;
+global using Microsoft.Extensions.Logging;
+global using Booking.Domain.Enums;

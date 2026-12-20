@@ -1,4 +1,6 @@
-﻿namespace Booking.Infrastructure;
+﻿using Booking.Infrastructure.BackgroundJobs;
+
+namespace Booking.Infrastructure;
 
 public static class DependencyInjection
 {
@@ -20,6 +22,8 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>()); // Xin interface IApplicationDbContext thì trả về ApplicationDbContext
+
+        services.AddHostedService<BookingExpirationWorker>();
 
         // Quét consumer và đăng ký SeatCheckoutEventHandler tự động kết nối với RabbitMQ
         var applicationAssembly = typeof(Booking.Application.DependencyInjection).Assembly;
