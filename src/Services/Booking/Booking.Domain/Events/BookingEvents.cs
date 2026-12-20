@@ -24,4 +24,5 @@ public sealed record BookingCancelledEvent(
 public sealed record BookingExpiredEvent(
     BookingId BookingId,
     ShowtimeId ShowtimeId,
+    CustomerId CustomerId,
     IReadOnlyList<string> SeatCodes) : DomainEvent;

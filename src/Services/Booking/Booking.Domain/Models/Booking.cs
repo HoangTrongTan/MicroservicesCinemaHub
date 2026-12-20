@@ -113,7 +113,7 @@ public class Booking : Aggregate<BookingId>
             throw new DomainException("Chưa tới thời điểm hết hạn thanh toán!");
 
         Status = BookingStatus.Expired;
-        AddDomainEvent(new BookingExpiredEvent(Id, ShowtimeId, GetSeatCodes()));
+        AddDomainEvent(new BookingExpiredEvent(Id, ShowtimeId, CustomerId, GetSeatCodes()));
     }
     private IReadOnlyList<string> GetSeatCodes() => _items.Select(b => b.SeatCode).ToList();
 }

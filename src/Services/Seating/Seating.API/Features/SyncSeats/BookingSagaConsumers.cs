@@ -72,3 +72,20 @@ public class BookingCancelledConsumer
             string.Join(", ", msg.SeatCodes), msg.ShowtimeId, msg.Reason);
     }
 }
+
+public record BookingExpiredConsumer
+    (RedisSeatLockService RedisSeatLock,
+    ILogger<BookingExpiredConsumer> logger)
+    : IConsumer<BookingExpiredIntegrationEvent>
+{
+    public async Task Consume(ConsumeContext<BookingExpiredIntegrationEvent> context)
+    {
+        var msg = context.Message;
+
+        await RedisSeatLock.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
+
+        logger.LogInformation(
+            "⏰ [Saga Expired] Đã nhả lock ghế [{Seats}] suất {ShowtimeId} (Booking={BookingId})",
+            string.Join(", ", msg.SeatCodes), msg.ShowtimeId, msg.BookingId);
+    }
+}

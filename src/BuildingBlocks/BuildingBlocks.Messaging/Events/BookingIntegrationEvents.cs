@@ -18,4 +18,5 @@ public record BookingCancelledIntegrationEvent(
 public record BookingExpiredIntegrationEvent(
     Guid BookingId,
     Guid ShowtimeId,
+    Guid CustomerId,
     List<string> SeatCodes) : IntegrationEvent;

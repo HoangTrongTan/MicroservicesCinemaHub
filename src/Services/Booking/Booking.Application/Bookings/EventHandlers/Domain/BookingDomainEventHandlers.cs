@@ -76,6 +76,7 @@ internal class BookingExpiredDomainEventHandler
         await publishEndpoint.Publish(new BookingExpiredIntegrationEvent(
             e.BookingId.Value,
             e.ShowtimeId.Value,
+            e.CustomerId.Value,
             e.SeatCodes.ToList()));
     }
 }
