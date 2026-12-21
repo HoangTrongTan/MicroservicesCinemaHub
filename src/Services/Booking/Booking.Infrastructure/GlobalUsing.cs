@@ -23,3 +23,4 @@ global using Booking.Domain.Enums;
 global using Booking.Application.Bookings.Saga;
 global using Booking.Infrastructure.Data.Configurations;
 global using MassTransit.EntityFrameworkCoreIntegration;
+global using Booking.Infrastructure.BackgroundJobs;

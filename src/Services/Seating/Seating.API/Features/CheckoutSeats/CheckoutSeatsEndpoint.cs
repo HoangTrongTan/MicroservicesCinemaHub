@@ -2,6 +2,7 @@
 public record CheckoutSeatsRequest
     (Guid CustomerId, string? VoucherCode = null, SeatingMembershipTier MembershipTier = SeatingMembershipTier.None);
 public record CheckoutSeatsResponse(
+    Guid BookingId,
     Guid ShowtimeId,
     List<CheckedOutSeatItem> Seats,
     decimal TotalAmount,

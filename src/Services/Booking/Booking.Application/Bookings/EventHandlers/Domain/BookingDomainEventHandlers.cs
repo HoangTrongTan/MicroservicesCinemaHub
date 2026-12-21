@@ -61,22 +61,3 @@ internal class BookingConfirmedDomainEventHandler
             e.SeatCodes.ToList()));
     }
 }
-
-internal class BookingExpiredDomainEventHandler
-    (IPublishEndpoint publishEndpoint,
-    ILogger<BookingExpiredDomainEventHandler> logger)
-    : INotificationHandler<DomainEventNotification<BookingExpiredEvent>>
-{
-    public async Task Handle(DomainEventNotification<BookingExpiredEvent> notification, CancellationToken cancellationToken)
-    {
-        var e = notification.DomainEvent;
-
-        logger.LogInformation("⏳ [Domain Event] BookingExpired: Id={BookingId} -> Đẩy vào Outbox!", e.BookingId.Value);
-
-        await publishEndpoint.Publish(new BookingExpiredIntegrationEvent(
-            e.BookingId.Value,
-            e.ShowtimeId.Value,
-            e.CustomerId.Value,
-            e.SeatCodes.ToList()));
-    }
-}

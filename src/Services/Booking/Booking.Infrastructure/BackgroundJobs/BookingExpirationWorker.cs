@@ -59,7 +59,7 @@ public class BookingExpirationWorker
         {
             try
             {
-                booking.MarkAsExpired(now);
+                //booking.MarkAsExpired(now);
                 await dbContext.SaveChangesAsync(ct);
 
                 logger.LogInformation(

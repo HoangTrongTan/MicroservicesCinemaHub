@@ -1,6 +1,4 @@
-﻿using Booking.Infrastructure.BackgroundJobs;
-
-namespace Booking.Infrastructure;
+﻿namespace Booking.Infrastructure;
 
 public static class DependencyInjection
 {
@@ -23,7 +21,7 @@ public static class DependencyInjection
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>()); // Xin interface IApplicationDbContext thì trả về ApplicationDbContext
 
-        services.AddHostedService<BookingExpirationWorker>();
+        //services.AddHostedService<BookingExpirationWorker>();
 
         // Quét consumer và đăng ký SeatCheckoutEventHandler tự động kết nối với RabbitMQ
         var applicationAssembly = typeof(Booking.Application.DependencyInjection).Assembly;
@@ -53,6 +51,26 @@ public static class DependencyInjection
                 // nếu rabbitMq giao lại messageId lần 2 thì nó bỏ qua.
                 // Receive endpoint của MassTransit Lắng nghe queue, lấy message ra , Inbox middleware Kiểm tra MessageId, ghi InboxState
             });
+
+            // bật message scheduler để phần Schedule(...) của saga thực sự hoạt động.
+            bus.AddDelayedMessageScheduler();
+
+            //đăng ký saga vào MassTransit
+            bus.AddSagaStateMachine<BookingStateMachine, BookingSagaState>()
+                //Chọn nơi lưu saga là EF Core(DB), thay vì InMemory hay Redis.
+                .EntityFrameworkRepository(r =>
+                {
+                    // Optimistic: không khóa trước. Khi lưu, nếu dữ liệu đã bị người khác đổi thì báo lỗi và thử lại.
+                    // Pessimistic: khóa dòng ngay từ đầu, người sau phải đợi.
+                    r.ConcurrencyMode = ConcurrencyMode.Optimistic;
+
+                    // Dùng chung ApplicationDbContext đã có, không tạo context riêng cho saga.
+                    // Nhờ vậy saga và dữ liệu nghiệp vụ nằm trong cùng một transaction, khớp với cơ chế outbox đã bàn.
+                    r.ExistingDbContext<ApplicationDbContext>();
+
+                    //Báo cho MassTransit dùng cú pháp và cơ chế khóa của PostgreSQL.
+                    r.UsePostgres();
+                });
         });
 
         return services;

@@ -5,6 +5,7 @@ public record CheckoutSeatsCommand(
     string? VoucherCode = null,
     SeatingMembershipTier MembershipTier = SeatingMembershipTier.None) : ICommand<CheckoutSeatsResult>;
 public record CheckoutSeatsResult(
+    Guid BookingId,
     Guid ShowtimeId, 
     List<CheckedOutSeatItem> Seats, 
     decimal TotalAmount,
@@ -45,7 +46,9 @@ internal class CheckoutSeatsCommandHandler
             layout, cmd.CustomerId, hold.SeatCodes, cmd.MembershipTier, cmd.VoucherCode, cancellationToken);
 
         // 4. Bắn sự kiện sang RabbitMQ cho Booking.Api húp
+        var bookingId = Guid.NewGuid();
         var checkoutEvent = new SeatsCheckoutEvent(
+            bookingId,
             cmd.ShowtimeId,
             cmd.CustomerId,
             layout.MovieId,
@@ -60,6 +63,6 @@ internal class CheckoutSeatsCommandHandler
         await publish.Publish(checkoutEvent, cancellationToken);
 
         return new CheckoutSeatsResult(
-            cmd.ShowtimeId, pricing.Seats, pricing.TotalAmount, pricing.DiscountAmount, pricing.IsFallbackPrice);
+            bookingId, cmd.ShowtimeId, pricing.Seats, pricing.TotalAmount, pricing.DiscountAmount, pricing.IsFallbackPrice);
     }
 }

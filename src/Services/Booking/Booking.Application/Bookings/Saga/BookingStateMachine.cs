@@ -150,7 +150,7 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
                 })
                 .If(ctx => ctx.Saga.VoucherRedeemed,
                     binder => binder.Publish(ctx => new ReleaseVoucherCommand(
-                        ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.VoucherCode!)))
+                        ctx.Saga.CorrelationId, ctx.Saga.CustomerId, ctx.Saga.VoucherCode!)))
                 .Publish(ctx => new ReleaseSeatsCommand(
                     ctx.Saga.CorrelationId, ctx.Saga.ShowtimeId, ctx.Saga.CustomerId, ctx.Saga.SeatCodes, ctx.Saga.FailureReason!))
                 .Publish(ctx => new FailBookingCommand(ctx.Saga.CorrelationId, ctx.Saga.FailureReason!))

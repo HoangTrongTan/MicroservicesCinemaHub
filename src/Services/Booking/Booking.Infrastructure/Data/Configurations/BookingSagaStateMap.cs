@@ -4,7 +4,7 @@ public class BookingSagaStateMap : SagaClassMap<BookingSagaState>
 {
     protected override void Configure(EntityTypeBuilder<BookingSagaState> entity, ModelBuilder model)
     {
-        entity.ToTable("BookingSagaStates");
+        entity.ToTable("BookingSagaStates", schema: "booking");
         entity.Property(x => x.CurrentState).HasMaxLength(64).IsRequired();
         entity.Property(x => x.Currency).HasMaxLength(3).IsRequired();
         entity.Property(x => x.VoucherCode).HasMaxLength(50);

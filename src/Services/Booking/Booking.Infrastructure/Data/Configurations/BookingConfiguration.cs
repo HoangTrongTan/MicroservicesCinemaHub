@@ -32,6 +32,9 @@ public class BookingConfiguration : IEntityTypeConfiguration<BookingEntity>
             .HasConversion(id => id.Value, val => AuditoriumId.Of(val))
             .IsRequired();
 
+        builder.Property(b => b.FailureReason)
+            .HasMaxLength(500);
+
         // 2. BookingCode & Enum dạng string (đọc DB cho hiểu, tránh số 0, 1, 2, 3 mù mờ)
         builder.Property(b => b.Code)
             .HasConversion(code => code.Value, val => BookingCode.Of(val))
@@ -87,7 +90,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<BookingEntity>
         // 6. Vũ khí Postgres #2: Partial Unique Index chặn Double-click tạo 2 đơn pending trùng nhau
         //tạo một unique index trên 2 cột ShowtimeId +CustomerId, nhưng chỉ áp dụng cho các dòng có Status = 'Pending'
         builder.HasIndex(b => new { b.ShowtimeId, b.CustomerId })
-            .HasFilter("\"Status\" = 'Pending'")
+            .HasFilter("\"Status\" IN ('Pending', 'AwaitingPayment')")
             .IsUnique();
 
         // Index phục vụ query danh sách vé của khách & background job quét đơn hết hạn
