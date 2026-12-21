@@ -20,3 +20,6 @@ global using BuildingBlocks.Messaging.MassTransit;
 global using Microsoft.Extensions.Hosting;
 global using Microsoft.Extensions.Logging;
 global using Booking.Domain.Enums;
+global using Booking.Application.Bookings.Saga;
+global using Booking.Infrastructure.Data.Configurations;
+global using MassTransit.EntityFrameworkCoreIntegration;

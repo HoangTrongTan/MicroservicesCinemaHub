@@ -1,7 +1,8 @@
 ﻿namespace Booking.Application.Data;
 
+// SagaDbContext là DbContext có sẵn cấu hình để lưu Saga
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-    : DbContext(options), IApplicationDbContext
+    : SagaDbContext(options), IApplicationDbContext
 {
     public DbSet<BookingEntity> Bookings => Set<BookingEntity>();
     public DbSet<BookingItem> BookingItems => Set<BookingItem>();
@@ -18,5 +19,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.AddOutboxStateEntity(c => c.ToTable("OutboxState", "booking")); // Theo dõi tiến độ gửi outbox(xem đc message nào đã đc dispatch)
 
         base.OnModelCreating(modelBuilder);
+    }
+
+    //ISagaClassMap là bản hướng dẫn cho EF Core biết cách lưu một saga vào bảng nào, cột nào.
+    //yield là từ khóa của C# để viết iterator
+    // hàm trả về từng phần tử một, khi có người hỏi tới, thay vì tạo sẵn cả danh sách rồi trả về.
+    protected override IEnumerable<ISagaClassMap> Configurations {
+        get { yield return new BookingSagaStateMap(); }  
     }
 }
