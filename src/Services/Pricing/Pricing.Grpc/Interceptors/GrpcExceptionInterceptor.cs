@@ -14,21 +14,31 @@ public class GrpcExceptionInterceptor
             sw.Stop();
             logger.LogInformation("gRPC {Method} xong trong {ElapsedMs}ms ✅", context.Method, sw.ElapsedMilliseconds);
             return response;
-        } catch (RpcException)
+        } catch (RpcException ex)
         {
+            sw.Stop();
+            logger.LogWarning(
+                "gRPC {Method} trả về {StatusCode} sau {ElapsedMs}ms: {Detail}",
+                context.Method, ex.StatusCode, sw.ElapsedMilliseconds, ex.Status.Detail);
             throw;
-        } catch (ArgumentException ex)
-        {
-            logger.LogWarning(ex, "Tham số gRPC {Method} tào lao rồi sếp ơi", context.Method);
-            throw new RpcException(new Status(StatusCode.InvalidArgument, ex.Message));
-        } catch (DbUpdateConcurrencyException ex)
-        {
-            logger.LogWarning(ex, "Đụng độ concurrency khi giật voucher tại {Method}", context.Method);
-            throw new RpcException(new Status(StatusCode.Aborted, "Voucher đang bị tranh giành, thử lại nha!"));
         } catch (Exception ex)
         {
-            logger.LogError(ex, "Toang rồi ông giáo ơi tại gRPC {Method}", context.Method);
-            throw new RpcException(new Status(StatusCode.Internal, "Lỗi hệ thống nội bộ tại Pricing.Grpc"));
+            sw.Stop();
+            var (statusCode, detail) = ex switch
+            {
+                KeyNotFoundException => (StatusCode.NotFound, ex.Message),
+                ArgumentException    => (StatusCode.InvalidArgument, ex.Message),
+                InvalidOperationException => (StatusCode.FailedPrecondition, ex.Message),
+                DbUpdateConcurrencyException => (StatusCode.Aborted, "Voucher đang bị tranh giành, thử lại nha!"),
+                OperationCanceledException => (StatusCode.Cancelled, "Request đã bị hủy hoặc quá hạn (Deadline)"),
+                _ => (StatusCode.Internal, "Lỗi hệ thống nội bộ tại Pricing.Grpc")
+            };
+
+            logger.LogError(
+                ex, "🔥 gRPC {Method} FAILED ({StatusCode}) sau {ElapsedMs}ms",
+                context.Method, statusCode, sw.ElapsedMilliseconds);
+
+            throw new RpcException(new Status(statusCode, ex.Message));
         }
     }
 }
