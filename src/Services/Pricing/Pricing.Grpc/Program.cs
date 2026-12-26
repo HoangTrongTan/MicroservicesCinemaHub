@@ -23,6 +23,8 @@ builder.Services.AddGrpcHealthChecks()
     .AddCheck("PricingService", () => HealthCheckResult.Healthy())
     .AddNpgSql(builder.Configuration.GetConnectionString("Database")!);
 
+builder.Services.AddMessageBroker(builder.Configuration, typeof(Program).Assembly);
+
 var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
