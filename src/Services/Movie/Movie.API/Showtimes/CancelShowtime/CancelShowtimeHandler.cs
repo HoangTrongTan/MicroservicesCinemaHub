@@ -1,5 +1,5 @@
 ﻿namespace Movies.API.Showtimes.CancelShowtime;
-public record CancelShowtimeCommand(Guid Id) : ICommand<CancelShowtimeResult>, ICacheInvalidatorCommand
+public record CancelShowtimeCommand(Guid Id, string Reason) : ICommand<CancelShowtimeResult>, ICacheInvalidatorCommand
 {
     string[] ICacheInvalidatorCommand.CacheKeys => [$"showtime:{Id}", $"showtime-layout:{Id}"];
 }
@@ -12,7 +12,8 @@ public class CancelShowtimeCommandValidator : AbstractValidator<CancelShowtimeCo
     }
 }
 internal class CancelShowtimeCommandHandler
-    (IDocumentSession session)
+    (IPublishEndpoint publishEndpoint,
+    IDocumentSession session)
     : ICommandHandler<CancelShowtimeCommand, CancelShowtimeResult>
 {
     public async Task<CancelShowtimeResult> Handle(CancelShowtimeCommand command, CancellationToken cancellationToken)
@@ -30,11 +31,19 @@ internal class CancelShowtimeCommandHandler
             throw new BadRequestException("Phim chiếu rồi (hoặc chiếu xong rồi) thì không thể hủy suất được nha!");
         }
 
+        var movie = await session.LoadAsync<Movie>(showtime.Id, cancellationToken);
+
         showtime.Status = ShowtimeStatus.Cancelled;
 
         session.Update(showtime);
 
         await session.SaveChangesAsync(cancellationToken);
+
+        await publishEndpoint.Publish(new ShowtimeCancelledEvent(
+            showtime.Id,
+            movie?.Title ?? "Unknown Movie",
+            showtime.StartTime,
+            command.Reason));
 
         return new CancelShowtimeResult(true);
     }
