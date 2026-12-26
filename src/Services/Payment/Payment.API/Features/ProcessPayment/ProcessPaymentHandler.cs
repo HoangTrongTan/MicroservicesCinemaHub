@@ -75,7 +75,7 @@ internal class ProcessPaymentCommandHandler
             CustomerId = cmd.CustomerId,
             IdempotencyKey = key,
             Amount = cmd.Amount,
-            Currency = cmd.Currency,
+            Currency = currency,
             RefundedAmount = 0m,
             CreatedAt = now
         };
@@ -105,7 +105,7 @@ internal class ProcessPaymentCommandHandler
         try
         {
             // AUTOMIC COMMIT: Lưu PaymentTransaction + Outbox Message trong đúng 1 transaction Postgres
-            await dbContext.SaveChangesAsync();
+            await dbContext.SaveChangesAsync(ct);
 
             logger.LogInformation(
                 "💳 Thanh toán {Status} cho Booking {BookingId} (PaymentId={PaymentId}) -> Đã đẩy Event vào Outbox!",

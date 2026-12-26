@@ -35,6 +35,9 @@ public class BookingCancelledConsumer
         payment.RefundedAmount = Math.Min(msg.RefundedAmount, payment.Amount);
         payment.RefundedAt = timeProvider.GetUtcNow();
 
+        await context.Publish(new PaymentRefundedEvent(
+            msg.BookingId, payment.Id, payment.RefundedAmount, payment.RefundedAt.Value), context.CancellationToken);
+
         await dbContext.SaveChangesAsync(context.CancellationToken);
 
         logger.LogInformation(
