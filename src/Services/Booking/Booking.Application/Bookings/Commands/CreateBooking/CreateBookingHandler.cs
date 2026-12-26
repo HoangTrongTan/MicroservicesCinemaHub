@@ -1,5 +1,6 @@
 ﻿namespace Booking.Application.Bookings.Commands.CreateBooking;
 public record CreateBookingCommand (
+    Guid BookingId,
     Guid ShowtimeId,
     Guid CustomerId,
     Guid MovieId,
@@ -44,6 +45,7 @@ internal class CreateBookingCommandHandler
     {
         var showtimeId = ShowtimeId.Of(cmd.ShowtimeId);
         var customerId = CustomerId.Of(cmd.CustomerId);
+        var bookingId = BookingId.Of(cmd.BookingId);
 
         // Lớp 1: (App-level Idempotency): Đã có đơn pending cho xuất này rồi -> trả về luôn, không đẻ đơn rác!
         var existing = await dbContext.Bookings
@@ -69,6 +71,7 @@ internal class CreateBookingCommandHandler
             Money.Vnd(s.FinalPrice)));
 
         var booking = BookingEntity.Create(
+            bookingId: bookingId,
             customerId: customerId,
             showtimeId: showtimeId,
             movieId: MovieId.Of(cmd.MovieId),

@@ -13,6 +13,7 @@ public class SeatsCheckoutEventHandler
             msg.ShowtimeId, msg.CustomerId, msg.Seats);
 
         var command = new CreateBookingCommand(
+            BookingId: msg.BookingId,
             ShowtimeId: msg.ShowtimeId,
             CustomerId: msg.CustomerId,
             MovieId: msg.MovieId,

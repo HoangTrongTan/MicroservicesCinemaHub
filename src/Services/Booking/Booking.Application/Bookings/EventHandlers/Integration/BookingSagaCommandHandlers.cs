@@ -9,7 +9,7 @@ public class MarkBookingAwaitingPaymentConsumer
         var msg = context.Message;
         var bookingId = BookingId.Of(msg.BookingId);
         var booking = await db.Bookings.FirstOrDefaultAsync(b => b.Id == bookingId, context.CancellationToken)
-            ?? throw new InvalidOperationException($"Booking {{msg.BookingId}} chưa kịp tạo, retry!");
+            ?? throw new InvalidOperationException($"Booking {msg.BookingId} chưa kịp tạo, retry!");
 
         if (booking.Status != BookingStatus.Pending) return;
 
@@ -31,7 +31,7 @@ public class ConfirmBookingConsumer
             .Include(b => b.Items)
             .FirstOrDefaultAsync(b => b.Id == bookingId
                 , context.CancellationToken)
-            ?? throw new InvalidOperationException($"Booking {{msg.BookingId}} chưa kịp tạo, retry!");
+            ?? throw new InvalidOperationException($"Booking {msg.BookingId} chưa kịp tạo, retry!");
 
         if (booking.Status == BookingStatus.Confirmed) return;
 
@@ -49,7 +49,7 @@ public class FailBookingConsumer
         var msg = context.Message;
         var bookingId = BookingId.Of(msg.BookingId);
         var booking = await db.Bookings.FirstOrDefaultAsync(b => b.Id == bookingId, context.CancellationToken)
-            ?? throw new InvalidOperationException($"Booking {{msg.BookingId}} chưa kịp tạo, retry!");
+            ?? throw new InvalidOperationException($"Booking {msg.BookingId} chưa kịp tạo, retry!");
         if (booking.Status is not (BookingStatus.Pending or BookingStatus.AwaitingPayment)) return;
 
         booking.MarkAsFailed(msg.Reason);

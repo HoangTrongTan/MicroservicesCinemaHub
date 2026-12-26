@@ -44,6 +44,7 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
         });
 
         // tùy khai báo event nào làm khởi đầu
+        // Khi bên Seating.API bắn SeatsCheckoutEvent (đây là ngòi nổ để khối Initially run)
         Initially(
             When(SeatsCheckout)
             .Then(ctx =>
