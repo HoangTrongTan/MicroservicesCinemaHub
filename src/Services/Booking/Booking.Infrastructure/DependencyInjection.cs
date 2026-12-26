@@ -50,6 +50,10 @@ public static class DependencyInjection
                 cfg.UseEntityFrameworkOutbox<ApplicationDbContext>(context); // inbox, masstransit ghi inboxState trước khi chạy consumer
                 // nếu rabbitMq giao lại messageId lần 2 thì nó bỏ qua.
                 // Receive endpoint của MassTransit Lắng nghe queue, lấy message ra , Inbox middleware Kiểm tra MessageId, ghi InboxState
+
+                // Nếu consumer ném Exception, MassTransit không bỏ qua message mà thử lại
+                // thử lại tối đa 4 lần, mỗi lần cách nhau:
+                cfg.UseMessageRetry(r => r.Intervals(200, 500, 1000, 2000));
             });
 
             // bật message scheduler để phần Schedule(...) của saga thực sự hoạt động.
