@@ -79,3 +79,39 @@ public class RedeemVoucherConsumer
         }
     }
 }
+
+public class ReleaseVoucherConsumer
+    (PricingDbContext dbContext,
+    ILogger<ReleaseVoucherConsumer> logger)
+    : IConsumer<ReleaseVoucherCommand>
+{
+    public async Task Consume(ConsumeContext<ReleaseVoucherCommand> context)
+    {
+        var msg = context.Message;
+        var code = msg.VoucherCode.Trim().ToUpperInvariant();
+
+        var usage = await dbContext.VoucherUsages
+            .Include(u => u.Voucher)
+            .FirstOrDefaultAsync(u => u.BookingId == msg.BookingId && u.Voucher.Code == code,
+                context.CancellationToken);
+
+        //IDempotency: chưa dùng hoặc đã nhả ghế r, kh trừ currentUsage 2 lần
+        if (usage is null || usage.IsReleased)
+        {
+            logger.LogInformation(
+                "🔁 [Saga Compensate] Voucher '{Code}' của Booking {BookingId} chưa dùng hoặc đã nhả trước đó.",
+                code, msg.BookingId);
+            return;
+        }
+
+        usage.IsReleased = true;
+        usage.ReleasedAt = DateTimeOffset.UtcNow;
+        usage.Voucher.CurrentUsageCount = Math.Max(0, usage.Voucher.CurrentUsageCount - 1);
+
+        await dbContext.SaveChangesAsync(context.CancellationToken);
+
+        logger.LogInformation(
+            "🔄 [Saga Compensate] Đã hoàn trả voucher '{Code}' cho Booking {BookingId}",
+            code, msg.BookingId);
+    }
+}
