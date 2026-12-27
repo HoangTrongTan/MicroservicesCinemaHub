@@ -29,6 +29,8 @@ public static class Extensions
                     host.Password(configuration["MessageBroker:Password"]!);
                 });
 
+                configurator.UsePublishMessageScheduler();
+
                 // Nó sẽ tự động kết nối lên RabbitMq, tạo Queue theo tên chuẩn kebab-case,
                 // và thực hiện binding giữa exchange với Queue tương ứng cho tất cả các Consumer vừa quét ở bước 3
                 configurator.ConfigureEndpoints(context); 

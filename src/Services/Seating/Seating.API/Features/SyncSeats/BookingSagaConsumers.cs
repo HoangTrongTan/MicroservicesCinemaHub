@@ -73,12 +73,12 @@ public class BookingCancelledConsumer
     }
 }
 
-public record BookingExpiredConsumer
+public record ReleaseSeatsConsumer
     (RedisSeatLockService RedisSeatLock,
-    ILogger<BookingExpiredConsumer> logger)
-    : IConsumer<BookingExpiredIntegrationEvent>
+    ILogger<ReleaseSeatsConsumer> logger)
+    : IConsumer<ReleaseSeatsCommand>
 {
-    public async Task Consume(ConsumeContext<BookingExpiredIntegrationEvent> context)
+    public async Task Consume(ConsumeContext<ReleaseSeatsCommand> context)
     {
         var msg = context.Message;
 
