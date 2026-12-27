@@ -1,4 +1,8 @@
-﻿var builder = WebApplication.CreateBuilder(args);
+﻿using BuildingBlocks.Security;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCinemaHubAuth(builder.Configuration);
 
 // Add services to the container.
 //1. DbContext (PostgresSQL)
@@ -32,6 +36,10 @@ builder.Services.AddMessageBroker(builder.Configuration, typeof(Program).Assembl
 });
 
 var app = builder.Build();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

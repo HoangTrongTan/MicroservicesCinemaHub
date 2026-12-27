@@ -37,6 +37,11 @@ public class CustomExceptionHandler
                 exception.GetType().Name,
                 context.Response.StatusCode = StatusCodes.Status409Conflict
             ),
+            UnauthorizedAccessException => (
+                exception.Message,
+                exception.GetType().Name,
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized
+            ),
             _ => (
                 exception.Message,
                 exception.GetType().Name,

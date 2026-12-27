@@ -1,7 +1,10 @@
 using BuildingBlocks.Messaging.MassTransit;
+using BuildingBlocks.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 var assembly = typeof(Program).Assembly;
+
+builder.Services.AddCinemaHubAuth(builder.Configuration);
 
 // Add Service to the container
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -38,6 +41,10 @@ var app = builder.Build();
 
 // Add the http request pipeline
 app.UseExceptionHandler(opts => { });
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 
 app.MapCarter();
 

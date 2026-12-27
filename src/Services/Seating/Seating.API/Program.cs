@@ -1,4 +1,5 @@
 ﻿// Config (Fail-Fast) $\rightarrow$ Application $\rightarrow$ Data/Cache $\rightarrow$ Outbound Clients $\rightarrow$ Cross-cutting $\rightarrow$ Middleware Pipeline
+using BuildingBlocks.Security;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,8 @@ var pricingUrl = builder.Configuration["ApiSettings:PricingUrl"]
     ?? throw new InvalidOperationException("Missing ApiSettings:PricingUrl");
 
 var assembly = typeof(Program).Assembly;
+
+builder.Services.AddCinemaHubAuth(builder.Configuration);
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -118,6 +121,10 @@ var app = builder.Build();
 // Configure the HTTP request pipeline
 // 6. Middleware Pipeline (ExceptionHandler luôn nằm trên cùng!)
 app.UseExceptionHandler(options => { });
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapCarter();
 app.UseHealthChecks("/health", new HealthCheckOptions
 {
