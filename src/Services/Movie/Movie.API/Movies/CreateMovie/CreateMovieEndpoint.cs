@@ -17,6 +17,7 @@ public class CreateMovieEndpoint : ICarterModule
             return Results.Created($"/movie/{response.Id}", response);
         })
         .WithName("CreateMovie")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<CreateMovieResponse>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .WithSummary("CreateMovie")

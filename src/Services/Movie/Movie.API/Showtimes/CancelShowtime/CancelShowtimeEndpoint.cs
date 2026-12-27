@@ -16,6 +16,7 @@ public class CancelShowtimeEndpoint : ICarterModule
             return Results.Ok(response);
         })
         .WithName("CancelShowtime")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<CancelShowtimeResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

@@ -19,6 +19,7 @@ public class CreateAuditoriumEndpoint : ICarterModule
             return Results.Created($"/auditoriums/{response.Id}", response);
         })
         .WithName("CreateAuditorium")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<CreateAuditoriumResponse>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

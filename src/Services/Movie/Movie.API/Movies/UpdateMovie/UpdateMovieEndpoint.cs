@@ -24,6 +24,7 @@ public class UpdateMovieEndpoint : ICarterModule
             return Results.Ok(response);
         })
         .WithName("UpdateMovie")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<UpdateMovieResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

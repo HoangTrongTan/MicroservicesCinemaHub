@@ -13,6 +13,7 @@ public class DeleteMovieEndpoint : ICarterModule
             return Results.Ok(response);
         })
         .WithName("DeleteMovie")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<DeleteMovieResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

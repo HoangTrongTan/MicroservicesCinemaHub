@@ -12,6 +12,7 @@ public class DeleteAuditoriumEndpoint : ICarterModule
             return Results.Ok(response);
         })
         .WithName("DeleteAuditorium")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<DeleteAuditoriumResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

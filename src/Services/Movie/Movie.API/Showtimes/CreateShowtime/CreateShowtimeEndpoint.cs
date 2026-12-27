@@ -18,6 +18,7 @@ public class CreateShowtimeEndpoint : ICarterModule
             return Results.Created($"/showtimes/{response.Id}", response);
         })
         .WithName("CreateShowtime")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<CreateShowtimeResponse>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

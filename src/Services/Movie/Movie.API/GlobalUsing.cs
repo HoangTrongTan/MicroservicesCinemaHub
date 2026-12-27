@@ -14,3 +14,5 @@ global using System.Text.Json.Serialization;
 global using BuildingBlocks.Exceptions.Handler;
 global using BuildingBlocks.Messaging.Events;
 global using MassTransit;
+global using BuildingBlocks.Messaging.MassTransit;
+global using BuildingBlocks.Security;

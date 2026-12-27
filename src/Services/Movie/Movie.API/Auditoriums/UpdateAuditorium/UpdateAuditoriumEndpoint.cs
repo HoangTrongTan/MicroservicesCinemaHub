@@ -17,6 +17,7 @@ public class UpdateAuditoriumEndpoint : ICarterModule
             return Results.Ok(response);
         })
         .WithName("UpdateAuditorium")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<UpdateAuditoriumResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

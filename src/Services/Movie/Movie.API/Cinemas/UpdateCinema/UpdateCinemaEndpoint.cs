@@ -22,6 +22,7 @@ public class UpdateCinemaEndpoint : ICarterModule
             return Results.Ok(response);
         })
         .WithName("UpdateCinema")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<UpdateCinemaResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

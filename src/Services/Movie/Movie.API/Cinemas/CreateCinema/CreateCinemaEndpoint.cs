@@ -20,6 +20,7 @@ public class CreateCinemaEndpoint : ICarterModule
             return Results.Created($"/cinemas/{response.Id}", response);
         })
         .WithName("Create Cinema")
+        .RequireAuthorization(AuthExtensions.Policies.AdminOnly)
         .Produces<CreateCinemaResponse>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .WithSummary("Create Cinema")
