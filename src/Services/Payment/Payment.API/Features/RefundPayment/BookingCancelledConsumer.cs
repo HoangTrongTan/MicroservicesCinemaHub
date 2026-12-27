@@ -1,8 +1,8 @@
 ﻿namespace Payment.API.Features.RefundPayment;
 
-public class BookingCancelledConsumer
+public class RefundOnBookingCancelledConsumer
     (PaymentDbContext dbContext,
-    ILogger<BookingCancelledConsumer> logger,
+    ILogger<RefundOnBookingCancelledConsumer> logger,
     TimeProvider timeProvider)
     : IConsumer<BookingCancelledIntegrationEvent>
 {

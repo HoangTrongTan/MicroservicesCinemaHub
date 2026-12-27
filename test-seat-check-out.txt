@@ -21,9 +21,9 @@ $users = foreach ($seats in $seatGroups) {
 }
 
 # Pha 2: Bắn ĐỒNG LOẠT 5 Checkout dùng chung SALE50 cùng 1 tích tắc!
-Write-Host "`n🔥 BẮN ĐỒNG LOẠT 5 CHECKOUT DÙNG CHUNG SALE50..."
+Write-Host "`n🔥 BẮN ĐỒNG LOẠT 5 CHECKOUT DÙNG CHUNG GIAM10K..."
 $tasks = $users | ForEach-Object {
-    $body = @{ customerId = $_; voucherCode = "SALE50"; membershipTier = "None" } | ConvertTo-Json
+    $body = @{ customerId = $_; voucherCode = "GIAM10K"; membershipTier = "None" } | ConvertTo-Json
     $content = [System.Net.Http.StringContent]::new($body, [System.Text.Encoding]::UTF8, "application/json")
     $client.PostAsync("$baseUrl/checkout", $content)
 }

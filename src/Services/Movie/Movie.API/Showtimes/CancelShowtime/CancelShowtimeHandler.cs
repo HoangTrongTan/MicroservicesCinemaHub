@@ -31,7 +31,7 @@ internal class CancelShowtimeCommandHandler
             throw new BadRequestException("Phim chiếu rồi (hoặc chiếu xong rồi) thì không thể hủy suất được nha!");
         }
 
-        var movie = await session.LoadAsync<Movie>(showtime.Id, cancellationToken);
+        var movie = await session.LoadAsync<Movie>(showtime.MovieId, cancellationToken);
 
         showtime.Status = ShowtimeStatus.Cancelled;
 
