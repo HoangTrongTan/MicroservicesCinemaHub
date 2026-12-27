@@ -1,0 +1,16 @@
+﻿docker run -d \
+  --name cinemahub-keycloak \
+  --restart unless-stopped \
+  -p 8180:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+  -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+  quay.io/keycloak/keycloak:26.0 \
+  start-dev
+
+Realm: cinemahub
+
+Realm Roles: tạo 3 role: Admin, Customer, Staff
+
+Client: cinemahub-client ➡️ Bật Direct access grants (để lấy JWT nhanh qua Postman/PowerShell khi test, Client authentication = OFF cho Public Client hoặc ON lấy secret tùy sếp)
+
+Users: tạo 3 user (admin1, customer1, staff1), set password (tắt Temporary), gán đúng Role tương ứng!
