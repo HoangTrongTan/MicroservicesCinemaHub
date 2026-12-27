@@ -38,3 +38,4 @@ global using Microsoft.Extensions.Http.Resilience;
 global using Polly;
 
 global using System.Diagnostics;
+global using BuildingBlocks.Security;

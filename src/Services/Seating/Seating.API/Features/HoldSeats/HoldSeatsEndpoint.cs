@@ -1,20 +1,23 @@
 ﻿namespace Seating.API.Features.HoldSeats;
-public record HoldSeatsRequest(Guid CustomerId, List<string> SeatCodes);
+public record HoldSeatsRequest(List<string> SeatCodes);
 public record HoldSeatsResponse(Guid ShowtimeId, List<string> SeatCodes, DateTimeOffset ExpiresAt);
-public class HoldSeatsEndpoint : ICarterModule
+public class HoldSeatsEndpoint 
+    (ICurrentUser currentUser)
+    : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/showtimes/{showtimeId:guid}/seats/hold", async
             (Guid showtimeId, HoldSeatsRequest req, ISender sender) =>
         {
-            var result = await sender.Send(new HoldSeatsCommand(showtimeId, req.CustomerId, req.SeatCodes));
+            var result = await sender.Send(new HoldSeatsCommand(showtimeId, currentUser.UserId, req.SeatCodes));
 
             var response = result.Adapt<HoldSeatsResponse>();
 
             return Results.Ok(response);
         })
         .WithName("HoldSeats")
+        .RequireAuthorization(AuthExtensions.Policies.CustomerOnly)
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest)
         .Produces(StatusCodes.Status409Conflict)
