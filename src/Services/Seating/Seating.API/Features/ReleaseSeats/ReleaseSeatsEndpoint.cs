@@ -1,14 +1,13 @@
 ﻿namespace Seating.API.Features.ReleaseSeats;
 
-public class ReleaseSeatsEndpoint 
-    (ICurrentUser currentUser)
-    : ICarterModule
+public class ReleaseSeatsEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapDelete("/showtimes/{showtimeId:guid}/seats/hold", async (Guid showtimeId, ISender sender) =>
+        app.MapDelete("/showtimes/{showtimeId:guid}/seats/hold", async 
+            (Guid showtimeId, ICurrentUser currentUser, ISender sender, CancellationToken ct) =>
         {
-            await sender.Send(new ReleaseSeatsCommand(showtimeId, currentUser.UserId));
+            await sender.Send(new ReleaseSeatsCommand(showtimeId, currentUser.UserId), ct);
 
             return Results.NoContent();
         })

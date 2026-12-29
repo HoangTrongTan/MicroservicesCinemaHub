@@ -15,3 +15,5 @@ global using HealthChecks.UI.Client;
 global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 global using Booking.API;
 global using Booking.Application;
+global using BuildingBlocks.Security;
+global using Booking.Application.Bookings.Commands.CheckInBooking;

@@ -1,16 +1,14 @@
 ﻿namespace Seating.API.Features.HoldSeats;
 public record HoldSeatsRequest(List<string> SeatCodes);
 public record HoldSeatsResponse(Guid ShowtimeId, List<string> SeatCodes, DateTimeOffset ExpiresAt);
-public class HoldSeatsEndpoint 
-    (ICurrentUser currentUser)
-    : ICarterModule
+public class HoldSeatsEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/showtimes/{showtimeId:guid}/seats/hold", async
-            (Guid showtimeId, HoldSeatsRequest req, ISender sender) =>
+            (Guid showtimeId, HoldSeatsRequest req, ICurrentUser currentUser, ISender sender, CancellationToken ct) =>
         {
-            var result = await sender.Send(new HoldSeatsCommand(showtimeId, currentUser.UserId, req.SeatCodes));
+            var result = await sender.Send(new HoldSeatsCommand(showtimeId, currentUser.UserId, req.SeatCodes), ct);
 
             var response = result.Adapt<HoldSeatsResponse>();
 

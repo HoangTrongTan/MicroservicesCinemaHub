@@ -1,6 +1,4 @@
-﻿using BuildingBlocks.Security;
-
-namespace Booking.API;
+﻿namespace Booking.API;
 
 public static class DependencyInjection
 {

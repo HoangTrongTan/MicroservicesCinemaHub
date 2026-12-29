@@ -8,16 +8,19 @@ public record CheckoutSeatsResponse(
     decimal TotalAmount,
     decimal DiscountAmount,
     bool IsFallbackPrice);
-public class CheckoutSeatsEndpoint 
-    (ICurrentUser currentUser)
-    : ICarterModule
+public class CheckoutSeatsEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/showtimes/{showtimeId:guid}/seats/checkout", async (Guid showtimeId, CheckoutSeatsRequest request, ISender sender) =>
+        app.MapPost("/showtimes/{showtimeId:guid}/seats/checkout", 
+            async (Guid showtimeId,
+                    CheckoutSeatsRequest request,
+                    ICurrentUser currentUser,
+                    ISender sender,
+                    CancellationToken ct) =>
         {
             var result = await sender.Send(new CheckoutSeatsCommand(
-                showtimeId, currentUser.UserId, request.VoucherCode, request.MembershipTier));
+                showtimeId, currentUser.UserId, request.VoucherCode, request.MembershipTier), ct);
 
             return Results.Accepted(value: result.Adapt<CheckoutSeatsResponse>());
         })

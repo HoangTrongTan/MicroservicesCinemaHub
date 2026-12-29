@@ -1,5 +1,7 @@
-﻿namespace Booking.API.Endpoints;
-public record CancelBookingRequest(Guid CustomerId, string Reason);
+﻿using BuildingBlocks.Security;
+
+namespace Booking.API.Endpoints;
+public record CancelBookingRequest(string Reason);
 public class CancelBookingEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
@@ -8,13 +10,15 @@ public class CancelBookingEndpoint : ICarterModule
             Guid id,
             CancelBookingRequest request,
             ISender sender,
+            ICurrentUser currentUser,
             CancellationToken ct) =>
         {
-            var results = await sender.Send(new CancelBookingCommand(id, request.CustomerId, request.Reason));
+            var results = await sender.Send(new CancelBookingCommand(id, currentUser.UserId, request.Reason), ct);
 
             return Results.Ok(results);
         })
         .WithName("CancelBooking")
+        .RequireAuthorization(AuthExtensions.Policies.CustomerOnly)
         .Produces<CancelBookingResult>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)

@@ -11,6 +11,7 @@ public class GetPaymentByBookingEndpoint : ICarterModule
             return Results.Ok(result);
         })
         .WithName("GetPaymentByBooking")
+        .RequireAuthorization()
         .Produces<List<PaymentDto>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .WithTags("Payments")

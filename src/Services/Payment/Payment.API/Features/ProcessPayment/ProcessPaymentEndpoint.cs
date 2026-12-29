@@ -1,7 +1,6 @@
 ﻿namespace Payment.API.Features.ProcessPayment;
 public record ProcessPaymentRequest(
     Guid BookingId,
-    Guid CustomerId,
     decimal Amount,
     string Currency = "VND",
     bool SimulateFailure = false,
@@ -14,20 +13,22 @@ public class ProcessPaymentEndpoint : ICarterModule
             [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
             ProcessPaymentRequest request,
             ISender sender,
+            ICurrentUser currentUser,
             CancellationToken ct) =>
         {
             var result = await sender.Send(new ProcessPaymentCommand(
                 idempotencyKey,
                 request.BookingId,
-                request.CustomerId,
+                currentUser.UserId,
                 request.Amount,
                 request.Currency,
                 request.SimulateFailure,
-                request.FailureReason));
+                request.FailureReason), ct);
 
             return Results.Ok(result);
         })
         .WithName("ProcessPayment")
+        .RequireAuthorization()
         .Produces<ProcessPaymentResult>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .WithTags("Payments")

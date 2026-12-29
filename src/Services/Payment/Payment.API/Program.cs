@@ -1,6 +1,4 @@
-﻿using BuildingBlocks.Security;
-
-var builder = WebApplication.CreateBuilder(args);
+﻿var builder = WebApplication.CreateBuilder(args);
 var assembly = Assembly.GetExecutingAssembly();
 var connectionStr = builder.Configuration.GetConnectionString("Database")
     ?? throw new InvalidOperationException("Thiếu cấu hình ConnectionString:Database!");
