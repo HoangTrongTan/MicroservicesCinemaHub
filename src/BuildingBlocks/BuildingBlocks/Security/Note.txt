@@ -14,3 +14,38 @@ Realm Roles: tạo 3 role: Admin, Customer, Staff
 Client: cinemahub-client ➡️ Bật Direct access grants (để lấy JWT nhanh qua Postman/PowerShell khi test, Client authentication = OFF cho Public Client hoặc ON lấy secret tùy sếp)
 
 Users: tạo 3 user (admin1, customer1, staff1), set password (tắt Temporary), gán đúng Role tương ứng!
+
+===============================================================================================
+1. Request bay vào ASP.NET Core
+   └─ Tạo HttpContext mới và nhét vào hộp IHttpContextAccessor (mỗi request 1 hộp riêng, không bao giờ lẫn User A với User B).
+
+2. Đi qua app.UseAuthentication()  <-- "Nhân vật chính"!
+   ├─ Chạy OnMessageReceived: nếu path bắt đầu bằng "/hubs" -> lấy token từ ?access_token=...; còn API thường -> lấy từ header Authorization: Bearer.
+   ├─ Verify chữ ký JWT với Keycloak (check iss, exp...) -> tạo ClaimsPrincipal của lõi .net.
+   └─ Tự động gọi KeycloakRoleClaimsTransformation.TransformAsync() -> bóc realm_access.roles thành ClaimTypes.Role -> gán tất cả vào HttpContext.User!, mã nguồn lõi của ASP.net core tự gọi nhờ đăng ký dòng 
+   services.AddTransient<IClaimsTransformation, KeycloakRoleClaimsTransformation>();
+
+3. Đi qua app.UseAuthorization()
+   └─ Soi HttpContext.User (đã có đủ Role ở bước 2) với .RequireAuthorization("AdminOnly" / "CustomerOnly" / "StaffOnly").
+      Thiếu token -> chặn 401 | Sai role -> chặn 403 ngay tại đây!
+
+4. Vào tới Endpoint (MapPost / MapGet)
+   └─ Vì CurrentUser là Scoped, DI cấp 1 instance CurrentUser riêng cho request này kèm cái hộp IHttpContextAccessor.
+
+5. Endpoint đọc currentUser.UserId / Email / IsAuthenticated
+   └─ CurrentUser chỉ việc mở hộp httpContextAccessor.HttpContext.User (đã nấu chín sẵn ở bước 2) để bóc ra Guid UserId gọn gàng!
+
+Câu hỏi hay bị hỏi ngược lúc phỏng vấn: "Singleton dùng chung cho cả app, vậy 1.000 user gọi cùng lúc sao không bị lẫn HttpContext của nhau?"
+"Thằng sống NGẮN hơn được phép inject thằng sống DÀI hơn (hoặc bằng mình) — KHÔNG làm ngược lại!"
+Thứ tự tuổi thọ: Singleton (sống cả đời app) 
+> Scoped (sống 1 HTTP request) 
+> Transient (cấp mới mỗi lần gọi):
+
+
+Transient → inject được cả Singleton, Scoped, Transient.
+
+  
+Scoped → inject được cả Singleton, Scoped, Transient.
+
+  
+Singleton → chỉ nên inject Singleton
