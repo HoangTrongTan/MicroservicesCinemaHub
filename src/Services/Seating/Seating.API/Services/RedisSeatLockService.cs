@@ -98,12 +98,13 @@ public class RedisSeatLockService(IConnectionMultiplexer redisConnectionMultiple
             ? new HoldResult(true, ExpiresAt: DateTimeOffset.UtcNow.Add(holdDuration))
             : new HoldResult(false, ConflictingSeatCode: (string?)result[1]);
     }
-    public async Task ReleaseHoldAsync(Guid showtimeId, Guid customerId)
+    public async Task<bool> ReleaseHoldAsync(Guid showtimeId, Guid customerId)
     {
         var keys = new RedisKey[] { UserHoldKey(showtimeId, customerId), HeldIndexKey(showtimeId) };
         var args = new RedisValue[] { customerId.ToString(), SeatPrefix(showtimeId) };
 
-        await _db.ScriptEvaluateAsync(ReleaseSeatsLuaScript, keys, args);
+        var result = (int)(await _db.ScriptEvaluateAsync(ReleaseSeatsLuaScript, keys, args));
+        return result == 1;
     }
 
     // Lấy toàn bộ ghế đang bị giữ của 1 xuất chiếu: Dictionary<seacode, customerId>

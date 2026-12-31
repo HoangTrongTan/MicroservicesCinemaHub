@@ -5,11 +5,19 @@ public record HoldSeatsResult(Guid ShowtimeId, List<string> SeatCodes, DateTimeO
 internal class HoldSeatsHandler
     (IMovieApiClient movieApiClient,
     RedisSeatLockService seatLockService,
-    IQuerySession session)
+    IQuerySession session,
+    IHubContext<SeatMapHub, ISeatMapClient> hubContext)
     : ICommandHandler<HoldSeatsCommand, HoldSeatsResult>
 {
     public async Task<HoldSeatsResult> Handle(HoldSeatsCommand command, CancellationToken cancellationToken)
     {
+        var now = DateTimeOffset.UtcNow;
+
+        var normalizedSeats = command.SeatCodes
+            .Select(s => s.Trim().ToUpperInvariant())
+            .Distinct()
+            .ToList();
+
         var layout = await movieApiClient.GetShowtimeLayoutAsync(command.ShowtimeId, cancellationToken)
             ?? throw new NotFoundException("Suất chiếu không tồn tại!");
 
@@ -24,22 +32,46 @@ internal class HoldSeatsHandler
         if (bookedDoc is not null)
             occupied.UnionWith(bookedDoc.BookedSeats.Keys);
 
+        var previousMySeats = new List<string>();
         foreach (var (seatCode, customerId) in heldSeats)
         {
             if (customerId != command.CustomerId) // Loại trừ ghế của chính mình còn đổi ghế được 
                 occupied.Add(seatCode);
+            else
+                previousMySeats.Add(seatCode.ToUpperInvariant());
         }
 
         // Check luật ghế couple + cấm ghế F.A
-        var validation = SeatValidationRules.Validate(layout.Seats, occupied, command.SeatCodes);
+        var validation = SeatValidationRules.Validate(layout.Seats, occupied, normalizedSeats);
         if (!validation.IsValid)
             throw new BadRequestException(validation.ErrorMessage!);
 
         // Chốt đơn bằng automic(100%)
-        var holdResult = await seatLockService.HoldSeatsAsync(command.ShowtimeId, command.CustomerId, command.SeatCodes);
+        var holdResult = await seatLockService.HoldSeatsAsync(command.ShowtimeId, command.CustomerId, normalizedSeats);
         if (!holdResult.Success)
             throw new ConflictException($"Ghế {holdResult.ConflictingSeatCode} vừa bị người khác nhanh tay hốt mất rồi! 😭");
 
-        return new HoldSeatsResult(command.ShowtimeId, command.SeatCodes, holdResult.ExpiresAt!.Value);
+        var releasedOldSeats = previousMySeats
+            .Except(normalizedSeats, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var group = hubContext.Clients.Group(SeatMapHub.GroupName(command.ShowtimeId));
+
+        if (releasedOldSeats.Count > 0)
+        {
+            await group.SeatStatusChanged(new SeatStatusChangedMessage(
+                command.ShowtimeId,
+                releasedOldSeats,
+                SeatStatus.Available,
+                now));
+        }
+
+        await group.SeatStatusChanged(
+                new SeatStatusChangedMessage(
+                    command.ShowtimeId,
+                    normalizedSeats, 
+                    SeatStatus.Held, now));
+
+        return new HoldSeatsResult(command.ShowtimeId, normalizedSeats, holdResult.ExpiresAt!.Value);
     }
 }

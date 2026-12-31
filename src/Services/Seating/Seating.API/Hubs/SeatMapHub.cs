@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
-
-namespace Seating.API.Hubs;
+﻿namespace Seating.API.Hubs;
 
 public class SeatMapHub
     (ILogger<SeatMapHub> logger)

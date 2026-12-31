@@ -2,12 +2,24 @@
 public record ReleaseSeatsCommand(Guid ShowtimeId, Guid CustomerId) : ICommand<ReleaseSeatsResult>;
 public record ReleaseSeatsResult(bool IsSuccess);
 internal class ReleaseSeatsCommandHandler
-    (RedisSeatLockService redisSeatLock)
+    (RedisSeatLockService redisSeatLock,
+    IHubContext<SeatMapHub, ISeatMapClient> hubContext)
     : ICommandHandler<ReleaseSeatsCommand, ReleaseSeatsResult>
 {
-    public async Task<ReleaseSeatsResult> Handle(ReleaseSeatsCommand command, CancellationToken cancellationToken)
+    public async Task<ReleaseSeatsResult> Handle(ReleaseSeatsCommand cmd, CancellationToken cancellationToken)
     {
-        await redisSeatLock.ReleaseHoldAsync(command.ShowtimeId, command.CustomerId);
+        var currentHold = await redisSeatLock.GetUserHoldAsync(cmd.ShowtimeId, cmd.CustomerId);
+        var released = await redisSeatLock.ReleaseHoldAsync(cmd.ShowtimeId, cmd.CustomerId);
+        var now = DateTimeOffset.UtcNow;
+        if (released && currentHold is { SeatCodes.Count: > 0 })
+        {
+            await hubContext.Clients.Group(SeatMapHub.GroupName(cmd.ShowtimeId))
+                .SeatStatusChanged(new SeatStatusChangedMessage(
+                    cmd.ShowtimeId,
+                    currentHold.SeatCodes,
+                    SeatStatus.Available,
+                    now));
+        }
 
         return new ReleaseSeatsResult(true);
     }

@@ -2,7 +2,7 @@
 public record SeatStatusChangedMessage(
     Guid ShowtimeId,
     List<string> SeatCodes,
-    string Status, // "Held" | "Booked" | "Available"
+    SeatStatus Status, // "Held" | "Booked" | "Available"
     DateTimeOffset UpdatedAt);
 public interface ISeatMapClient
 {

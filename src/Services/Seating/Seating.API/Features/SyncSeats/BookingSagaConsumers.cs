@@ -3,7 +3,8 @@
 public class BookingConfirmedConsumer
     (IDocumentSession document,
     ILogger<BookingConfirmedConsumer> logger,
-    RedisSeatLockService seatLockService)
+    RedisSeatLockService seatLockService,
+    IHubContext<SeatMapHub, ISeatMapClient> hubContext)
     : IConsumer<BookingConfirmedIntegrationEvent>
 {
     public async Task Consume(ConsumeContext<BookingConfirmedIntegrationEvent> context)
@@ -26,6 +27,14 @@ public class BookingConfirmedConsumer
 
         await seatLockService.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
 
+        await hubContext.Clients.Group(SeatMapHub.GroupName(msg.ShowtimeId))
+            .SeatStatusChanged(
+                new SeatStatusChangedMessage(
+                    msg.ShowtimeId,
+                    msg.SeatCodes,
+                    SeatStatus.Booked,
+                    now));
+
         logger.LogInformation(
             "🍿 [Saga Confirmed] Đã chốt cứng ghế [{Seats}] suất {ShowtimeId} (Booking={BookingId})!",
             string.Join(", ", msg.SeatCodes), msg.ShowtimeId, msg.BookingId);
@@ -36,24 +45,26 @@ public class BookingConfirmedConsumer
 public class BookingCancelledConsumer
     (RedisSeatLockService redisSeatLock,
     IDocumentSession documetSession,
-    ILogger<BookingCancelledConsumer> logger)
+    ILogger<BookingCancelledConsumer> logger,
+    IHubContext<SeatMapHub, ISeatMapClient> hubContext)
     : IConsumer<BookingCancelledIntegrationEvent>
 {
     public async Task Consume(ConsumeContext<BookingCancelledIntegrationEvent> context)
     {
         var msg = context.Message;
-
+        var now = DateTimeOffset.UtcNow;
         var showtimeSeats = await documetSession.LoadAsync<ShowtimeBookedSeats>(msg.ShowtimeId,
             context.CancellationToken);
+        var removed = false;
         if(showtimeSeats is not null)
         {
-            var removed = false;
             foreach (var seatCode in msg.SeatCodes)
             {
-                if(showtimeSeats.BookedSeats.TryGetValue(seatCode, out var detail)
+                var code = seatCode.ToUpperInvariant();
+                if(showtimeSeats.BookedSeats.TryGetValue(code, out var detail)
                     && detail.BookingId == msg.BookingId)
                 {
-                    showtimeSeats.BookedSeats.Remove(seatCode);
+                    showtimeSeats.BookedSeats.Remove(code);
                     removed = true;
                 }
 
@@ -65,7 +76,17 @@ public class BookingCancelledConsumer
             }
         }
 
-        await redisSeatLock.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
+        var released = await redisSeatLock.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
+
+        if (removed || released)
+        {
+            await hubContext.Clients.Group(SeatMapHub.GroupName(msg.ShowtimeId))
+                .SeatStatusChanged(new SeatStatusChangedMessage(
+                    msg.ShowtimeId,
+                    msg.SeatCodes,
+                    SeatStatus.Available,
+                    now));
+        }
 
         logger.LogInformation(
             "🔓 [Saga Cancelled] Đã nhả ghế [{Seats}] suất {ShowtimeId} (Lý do: {Reason})",
@@ -73,16 +94,27 @@ public class BookingCancelledConsumer
     }
 }
 
-public record ReleaseSeatsConsumer
+public class ReleaseSeatsConsumer
     (RedisSeatLockService RedisSeatLock,
-    ILogger<ReleaseSeatsConsumer> logger)
+    ILogger<ReleaseSeatsConsumer> logger,
+    IHubContext<SeatMapHub, ISeatMapClient> hubContext)
     : IConsumer<ReleaseSeatsCommand>
 {
     public async Task Consume(ConsumeContext<ReleaseSeatsCommand> context)
     {
         var msg = context.Message;
+        var now = DateTimeOffset.UtcNow;
+        var released = await RedisSeatLock.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
 
-        await RedisSeatLock.ReleaseHoldAsync(msg.ShowtimeId, msg.CustomerId);
+        if (released)
+        {
+            await hubContext.Clients.Group(SeatMapHub.GroupName(msg.ShowtimeId))
+                .SeatStatusChanged(new SeatStatusChangedMessage(
+                    msg.ShowtimeId,
+                    msg.SeatCodes,
+                    SeatStatus.Available,
+                    now));
+        }
 
         logger.LogInformation(
             "⏰ [Saga Expired] Đã nhả lock ghế [{Seats}] suất {ShowtimeId} (Booking={BookingId})",

@@ -39,3 +39,6 @@ global using Polly;
 
 global using System.Diagnostics;
 global using BuildingBlocks.Security;
+
+global using Microsoft.AspNetCore.SignalR;
+global using Seating.API.Hubs;
