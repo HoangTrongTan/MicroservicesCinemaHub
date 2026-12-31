@@ -1,6 +1,4 @@
-﻿using System.Security.Claims;
-
-namespace BuildingBlocks.Security;
+﻿namespace BuildingBlocks.Security;
 
 public class CurrentUser 
     (IHttpContextAccessor httpContextAccessor)

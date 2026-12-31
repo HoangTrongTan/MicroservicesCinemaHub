@@ -16,6 +16,6 @@ public class SeatMapHub
     public async Task LeaveShowtime(Guid showtimeId)
     {
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, GroupName(showtimeId));
-        logger.LogInformation("👀 Client {ConnId} removed from room {Group}", Context.ConnectionId, GroupName(showtimeId);
+        logger.LogInformation("👀 Client {ConnId} removed from room {Group}", Context.ConnectionId, GroupName(showtimeId));
     }
 }

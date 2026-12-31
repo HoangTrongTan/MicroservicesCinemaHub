@@ -1,4 +1,6 @@
 ﻿// Config (Fail-Fast) $\rightarrow$ Application $\rightarrow$ Data/Cache $\rightarrow$ Outbound Clients $\rightarrow$ Cross-cutting $\rightarrow$ Middleware Pipeline
+using Seating.API.Hubs;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Validate config ngay lúc boot (Fail-Fast)
@@ -80,7 +82,7 @@ builder.Services.AddGrpcClient<PricingProtoService.PricingProtoServiceClient>(o 
     o.Address = new Uri(pricingUrl);
 }).AddResilienceHandler("pricing-grpc", pipeline =>
 {
-    // Retry $\rightarrow$ Circuit Breaker $\rightarrow$ Timeout
+    // Retry -> Circuit Breaker -> Timeout
     pipeline.AddRetry(new HttpRetryStrategyOptions
     {
         MaxRetryAttempts = 2, // thử lại tối đa 2 lần
@@ -107,6 +109,37 @@ builder.Services.AddGrpcClient<PricingProtoService.PricingProtoServiceClient>(o 
 // 5. Messaging, Exception & HealthChecks
 builder.Services.AddMessageBroker(builder.Configuration, assembly);
 builder.Services.AddExceptionHandler<CustomExceptionHandler>();
+
+builder.Services.AddSignalR()
+    //nếu payload đẩy qua SignalR có enum (SeatStatus.Held, Booked, Available)
+    //thì JS trên trình duyệt nhận được chuỗi "Held" / "Booked" dễ đọc thay vì số 1 / 2
+    .AddJsonProtocol(opts =>
+    {
+        opts.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    })
+    //Thêm backplane dùng Redis.
+    //Vấn đề cần giải quyết: nếu chạy 3 instance API, client A kết nối instance 1, còn sự kiện xảy ra ở instance 2,
+    //thì instance 2 không biết gửi cho client A. Redis làm kênh trung gian: instance nào nhận sự kiện thì publish lên Redis,
+    //mọi instance khác nhận và đẩy đến client của mình.
+    .AddStackExchangeRedis(redisConnectionString, options =>
+    {
+        //Prefix 
+        //Đặt tiền tố cho các channel pub/sub SignalR dùng trên Redis
+        //pub/sub(kênh phát tin) mà SignalR dùng để trao đổi message giữa các instance
+        options.Configuration.ChannelPrefix = RedisChannel.Literal("CinemaHub.SignalR");
+    });
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("SignalRDev", policy => policy
+        //cho mọi origin được gọi
+        .SetIsOriginAllowed(_ => true)
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        //cho phép gửi cookie, header xác thực. SignalR cần vì client gửi token/credentials.
+        .AllowCredentials());
+});
+
 builder.Services.AddProblemDetails();
 
 builder.Services.AddHealthChecks()
@@ -119,8 +152,14 @@ var app = builder.Build();
 // 6. Middleware Pipeline (ExceptionHandler luôn nằm trên cùng!)
 app.UseExceptionHandler(options => { });
 
+//Bật policy CORS
+app.UseCors("SignalRDev");
+
 app.UseAuthentication();
 app.UseAuthorization();
+
+//Đăng ký hub SignalR tại đường dẫn /hubs/seatmap. Client kết nối tới wss://.../hubs/seatmap.
+app.MapHub<SeatMapHub>("/hubs/seatmap");
 
 app.MapCarter();
 app.UseHealthChecks("/health", new HealthCheckOptions

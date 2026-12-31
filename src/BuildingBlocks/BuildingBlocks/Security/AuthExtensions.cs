@@ -61,7 +61,11 @@ public static class AuthExtensions
                     }
                 };
             });
-
+        //AddAuthorizationBuilder() để gắn vào endpoint hoặc controller
+        //app.MapGet("/admin/report", () => ...)
+        //.RequireAuthorization(Policies.AdminOnly);
+        //[Authorize(Policy = Policies.CustomerOnly)]
+        //public class BookingController : ControllerBase { }
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.AdminOnly, p => p.RequireRole("Admin"))
             .AddPolicy(Policies.CustomerOnly, p => p.RequireRole("Customer", "Admin"))

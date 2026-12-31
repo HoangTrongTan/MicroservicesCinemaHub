@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using System.Security.Claims;
-
-namespace BuildingBlocks.Security;
+﻿namespace BuildingBlocks.Security;
 
 //IClaimsTransformation nó bổ sung hoặc chuyển đổi claim (thông tin về người dùng) sau khi người dùng đã xác thực xong,
 //thường dùng để lấy role từ token của Keycloak.
