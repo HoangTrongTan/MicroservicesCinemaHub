@@ -40,4 +40,14 @@ $idemKey = "idem-test-$([guid]::NewGuid())"
 } -ThrottleLimit 10
 
 
+docker run -d \
+  --name cinemahub-mailhog \
+  --restart unless-stopped \
+  -p 1025:1025 \
+  -p 8025:8025 \
+  -e MH_STORAGE=maildir \
+  -e MH_MAILDIR_PATH=/maildir \
+  -v cinemahub_mailhog_data:/maildir \
+  mailhog/mailhog
+
 "Đọc SENIOR_INTERVIEW_QUIZ_GUIDE.md và ra cho tôi 10 câu trắc nghiệm Senior, hỏi từng câu một."

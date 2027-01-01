@@ -40,7 +40,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Payment.API", "Services\Pay
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ApiGateways", "ApiGateways", "{42C4B7D5-1FE5-4168-A3E9-D5A00A78D4B0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YarpApiGateway", "YarpApiGateway\YarpApiGateway.csproj", "{F4CAFA53-232B-4D80-96AD-A07F8F0611DD}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "YarpApiGateway", "YarpApiGateway\YarpApiGateway.csproj", "{F4CAFA53-232B-4D80-96AD-A07F8F0611DD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Notification", "Notification", "{204AA912-E1AA-425D-8DB3-178A591F1E12}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Worker", "Services\Notification\Notification.Worker\Notification.Worker.csproj", "{C47F27CE-D69C-462D-9DC5-B26D682B50C4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -96,6 +100,10 @@ Global
 		{F4CAFA53-232B-4D80-96AD-A07F8F0611DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F4CAFA53-232B-4D80-96AD-A07F8F0611DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F4CAFA53-232B-4D80-96AD-A07F8F0611DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C47F27CE-D69C-462D-9DC5-B26D682B50C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C47F27CE-D69C-462D-9DC5-B26D682B50C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C47F27CE-D69C-462D-9DC5-B26D682B50C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C47F27CE-D69C-462D-9DC5-B26D682B50C4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -117,6 +125,8 @@ Global
 		{32B4DEB6-D1DD-41F8-8706-3B899C4DF1B1} = {947F9DD9-4AFC-4408-B692-00CC4A0FA58D}
 		{746B40B7-BD3B-4849-8D6F-A998E048EB16} = {32B4DEB6-D1DD-41F8-8706-3B899C4DF1B1}
 		{F4CAFA53-232B-4D80-96AD-A07F8F0611DD} = {42C4B7D5-1FE5-4168-A3E9-D5A00A78D4B0}
+		{204AA912-E1AA-425D-8DB3-178A591F1E12} = {947F9DD9-4AFC-4408-B692-00CC4A0FA58D}
+		{C47F27CE-D69C-462D-9DC5-B26D682B50C4} = {204AA912-E1AA-425D-8DB3-178A591F1E12}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E59ABA24-125A-49DD-90AD-E76703BCB92F}
