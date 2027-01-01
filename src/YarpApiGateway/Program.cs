@@ -25,6 +25,7 @@ builder.Services.AddRateLimiter(options =>
 
     options.AddPolicy("anti-scalping", httpContext =>
     {
+        // sub do standard JWT claims của KeyCloak sinh ra payload này
         var userId = httpContext.User.FindFirst("sub")?.Value;
         var partitionKey = !string.IsNullOrEmpty(userId)
             ? $"user:{userId}"
@@ -48,7 +49,9 @@ builder.Services.AddCors(options =>
         .SetIsOriginAllowed(_ => true)
         .AllowAnyHeader()
         .AllowAnyMethod()
-        .AllowCredentials());
+        .AllowCredentials()
+        //cho phép JavaScript ở trình duyệt đọc được header X-Correlation-Id trong response.
+        .WithExposedHeaders("X-Correlation-Id"));
 });
 
 var app = builder.Build();

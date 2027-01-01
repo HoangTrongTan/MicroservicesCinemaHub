@@ -38,3 +38,6 @@ $idemKey = "idem-test-$([guid]::NewGuid())"
         -ContentType "application/json" `
         -Body $body
 } -ThrottleLimit 10
+
+
+"Đọc SENIOR_INTERVIEW_QUIZ_GUIDE.md và ra cho tôi 10 câu trắc nghiệm Senior, hỏi từng câu một."

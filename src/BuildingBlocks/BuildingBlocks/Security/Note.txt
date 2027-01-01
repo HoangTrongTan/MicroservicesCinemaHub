@@ -49,3 +49,15 @@ Scoped → inject được cả Singleton, Scoped, Transient.
 
   
 Singleton → chỉ nên inject Singleton
+
+
+PS C:\Users\tanti>
+>> $tokenRes = Invoke-RestMethod -Uri "http://192.168.17.131:8180/realms/cinemahub/protocol/openid-connect/token" `
+>>    -Method Post -Body @{
+>>      client_id = "cinemahub-client"
+>>      grant_type = "password"
+>>      username = "customer1"
+>>      password = "123456"
+>>    }
+>> $jwt = $tokenRes.access_token
+PS C:\Users\tanti> $jwt
