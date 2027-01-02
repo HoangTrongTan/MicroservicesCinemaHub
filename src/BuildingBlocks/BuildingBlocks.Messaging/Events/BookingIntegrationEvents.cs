@@ -2,14 +2,21 @@
 
 public record BookingConfirmedIntegrationEvent(
     Guid BookingId,
+    string BookingCode,
     Guid ShowtimeId,
     Guid CustomerId,
+    string CustomerEmail,
+    DateTimeOffset ShowtimeStart,
+    decimal TotalAmount,
+    string Currency,
     List<string> SeatCodes) : IntegrationEvent;
 
 public record BookingCancelledIntegrationEvent(
     Guid BookingId,
+    string BookingCode,
     Guid ShowtimeId,
     Guid CustomerId,
+    string CustomerEmail,
     List<string> SeatCodes,
     decimal RefundedAmount,
     string Currency,
