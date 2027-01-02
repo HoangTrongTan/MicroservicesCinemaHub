@@ -5,6 +5,8 @@ public class SendShowtimeReminderJob
     ILogger<SendShowtimeReminderJob> logger)
     : IJob
 {
+    public const string GroupName = "showtime-reminders";
+    public static JobKey CreateJobKey(Guid bookingId) => new($"reminder-{bookingId}", GroupName);
     public async Task Execute(IJobExecutionContext context)
     {
         var data = context.MergedJobDataMap;

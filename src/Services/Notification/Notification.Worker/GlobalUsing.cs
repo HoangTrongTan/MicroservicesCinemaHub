@@ -11,3 +11,7 @@ global using MailKit.Security;
 global using Microsoft.Extensions.Logging;
 global using Notification.Worker.Services;
 global using Quartz;
+
+global using BuildingBlocks.Messaging.Events;
+global using MassTransit;
+global using Notification.Worker.Jobs;
