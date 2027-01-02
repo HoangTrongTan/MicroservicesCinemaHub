@@ -9,3 +9,5 @@ global using Notification.Worker.Configuration;
 global using MailKit.Net.Smtp;
 global using MailKit.Security;
 global using Microsoft.Extensions.Logging;
+global using Notification.Worker.Services;
+global using Quartz;
