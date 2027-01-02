@@ -9,12 +9,16 @@ public sealed record BookingCreatedEvent(
 
 public sealed record BookingConfirmedEvent(
     BookingId BookingId,
+    string BookingCode,
     CustomerId CustomerId,
     ShowtimeId ShowtimeId,
+    DateTimeOffset ShowtimeStart,
+    Money TotalAmount,
     IReadOnlyList<string> SeatCodes) : DomainEvent;
 
 public sealed record BookingCancelledEvent(
     BookingId BookingId,
+    string BookingCode,
     CustomerId CustomerId,
     ShowtimeId ShowtimeId,
     IReadOnlyList<string> SeatCodes,

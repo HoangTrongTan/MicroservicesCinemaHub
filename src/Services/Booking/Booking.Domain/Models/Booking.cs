@@ -90,7 +90,7 @@ public class Booking : Aggregate<BookingId>
         ConfirmedAt = confirmedAt;
 
         AddDomainEvent(new BookingConfirmedEvent(
-            Id, CustomerId, ShowtimeId, GetSeatCodes()));
+            Id, Code.Value, CustomerId, ShowtimeId, ShowtimeStart, TotalAmount, GetSeatCodes()));
     }
     public void Cancel(string reason, 
         DateTimeOffset cancelledAt, 
@@ -114,7 +114,8 @@ public class Booking : Aggregate<BookingId>
         CancellationReason = reason.Trim();
         CancelledAt = cancelledAt;
 
-        AddDomainEvent(new BookingCancelledEvent(Id, CustomerId, ShowtimeId, GetSeatCodes(), RefundedAmount, CancellationReason));
+        AddDomainEvent(new BookingCancelledEvent(
+            Id, Code.Value, CustomerId, ShowtimeId, GetSeatCodes(), RefundedAmount, CancellationReason));
     }
 
     public void MarkAsAwaitingPayment()

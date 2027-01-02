@@ -25,15 +25,17 @@ internal class BookingCancelledDomainEventHandler
     public async Task Handle(DomainEventNotification<BookingCancelledEvent> notification, CancellationToken ct)
     {
         var e = notification.DomainEvent;
-
+        var email = $"customer-{e.CustomerId.Value.ToString("N")[..8]}@cinemahub.vn";
         logger.LogInformation(
             "❌ [Domain Event] BookingCancelled: Id={BookingId}, Refund={Refund} {Currency}, Reason={Reason}",
             e.BookingId.Value, e.RefundedAmount.Amount, e.RefundedAmount.Currency, e.Reason);
 
         await publishEndpoint.Publish(new BookingCancelledIntegrationEvent(
             e.BookingId.Value,
+            e.BookingCode,
             e.ShowtimeId.Value,
             e.CustomerId.Value,
+            email,
             e.SeatCodes.ToList(),
             e.RefundedAmount.Amount,
             e.RefundedAmount.Currency,
@@ -49,15 +51,21 @@ internal class BookingConfirmedDomainEventHandler
     public async Task Handle(DomainEventNotification<BookingConfirmedEvent> notification, CancellationToken cancellationToken)
     {
         var e = notification.DomainEvent;
-
+        //[..8] lấy 8 ký tự đầu
+        var email = $"customer-{e.CustomerId.Value.ToString("N")[..8]}@cinemahub.vn";
         logger.LogInformation(
             "✅ [Domain Event] BookingConfirmed: Id={BookingId} -> Đẩy vào Outbox!", e.BookingId.Value);
 
         // Ghi vào bảng OutBoxMessage chung Transaction với SaveChangeAsync của Booking
         await publishEndpoint.Publish(new BookingConfirmedIntegrationEvent(
             e.BookingId.Value,
+            e.BookingCode,
             e.ShowtimeId.Value,
             e.CustomerId.Value,
+            email,
+            e.ShowtimeStart,
+            e.TotalAmount.Amount,
+            e.TotalAmount.Currency,
             e.SeatCodes.ToList()));
     }
 }

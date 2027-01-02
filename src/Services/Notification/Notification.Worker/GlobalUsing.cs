@@ -15,3 +15,4 @@ global using Quartz;
 global using BuildingBlocks.Messaging.Events;
 global using MassTransit;
 global using Notification.Worker.Jobs;
+global using BuildingBlocks.Messaging.MassTransit;

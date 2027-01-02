@@ -167,8 +167,10 @@ public class BookingStateMachine : MassTransitStateMachine<BookingSagaState>
                 })
                 .Publish(ctx => new BookingCancelledIntegrationEvent(
                     ctx.Saga.CorrelationId,
+                    $"LATE-{ctx.Saga.CorrelationId.ToString("N")[..6].ToUpperInvariant()}",
                     ctx.Saga.ShowtimeId,
                     ctx.Saga.CustomerId,
+                    $"customer-{ctx.Saga.CustomerId.ToString("N")[..8]}@cinemahub.vn",
                     ctx.Saga.SeatCodes,
                     ctx.Message.Amount,
                     ctx.Message.Currency,
